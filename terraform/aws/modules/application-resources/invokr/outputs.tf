@@ -71,15 +71,15 @@ output "db_global_cluster_arn" {
 
 output "application_secret_arn" {
   description = "ARN of the created or existing application secret"
-  value = var.create_application_secret ? aws_secretsmanager_secret.application[0].arn : (
-    var.existing_application_secret_arn != null ? data.aws_secretsmanager_secret.existing_application[0].arn : null
+  value = var.application_secret.create ? aws_secretsmanager_secret.application[0].arn : (
+    var.application_secret.arn != null ? data.aws_secretsmanager_secret.existing_application[0].arn : null
   )
 }
 
 output "application_secret_name" {
   description = "Name of the created or existing application secret"
-  value = var.create_application_secret ? aws_secretsmanager_secret.application[0].name : (
-    var.existing_application_secret_arn != null ? data.aws_secretsmanager_secret.existing_application[0].name : null
+  value = var.application_secret.create ? aws_secretsmanager_secret.application[0].name : (
+    var.application_secret.arn != null ? data.aws_secretsmanager_secret.existing_application[0].name : null
   )
 }
 
@@ -116,4 +116,9 @@ output "iam_role_name" {
 output "iam_role_id" {
   description = "ID of the Invokr IAM/IRSA role"
   value       = var.create_iam_role ? aws_iam_role.this[0].id : null
+}
+
+output "application_secret_replicas" {
+  description = "Replication status and configuration for the created secret"
+  value       = var.application_secret.create ? aws_secretsmanager_secret.application[0].replica : []
 }

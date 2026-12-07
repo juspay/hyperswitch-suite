@@ -51,29 +51,29 @@ resource "terraform_data" "application_secret_validation" {
 
   lifecycle {
     precondition {
-      condition     = !(var.create_application_secret && var.existing_application_secret_arn != null)
-      error_message = "create_application_secret and existing_application_secret_arn are mutually exclusive."
+      condition     = !(var.application_secret.create && var.application_secret.arn != null)
+      error_message = "application_secret.create and application_secret.arn are mutually exclusive."
     }
 
     precondition {
-      condition     = !var.create_application_secret || try(trimspace(var.application_secret_name) != "", false)
-      error_message = "application_secret_name must be provided when create_application_secret is true."
+      condition     = !var.application_secret.create || try(trimspace(var.application_secret.name) != "", false)
+      error_message = "application_secret.name must be provided when application_secret.create is true."
     }
   }
 }
 
 resource "terraform_data" "application_secret_read_validation" {
-  count = var.enable_application_secret_read ? 1 : 0
+  count = var.application_secret.enable_read ? 1 : 0
 
   lifecycle {
     precondition {
       condition     = var.create_iam_role
-      error_message = "enable_application_secret_read requires create_iam_role = true."
+      error_message = "application_secret.enable_read requires create_iam_role = true."
     }
 
     precondition {
-      condition     = local.application_secret_enabled || try(trimspace(var.application_secret_name) != "", false)
-      error_message = "enable_application_secret_read requires a created secret, existing_application_secret_arn, or a non-empty application_secret_name."
+      condition     = local.application_secret_enabled || try(trimspace(var.application_secret.name) != "", false)
+      error_message = "application_secret.enable_read requires a created secret, application_secret.arn, or a non-empty application_secret.name."
     }
   }
 }

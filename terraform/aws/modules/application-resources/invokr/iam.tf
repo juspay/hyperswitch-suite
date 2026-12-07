@@ -78,7 +78,7 @@ resource "aws_iam_role_policy" "kms_decrypt" {
 # Lets the role read the bootstrap secret, for delivery tools such as External
 # Secrets Operator that authenticate with the application service account.
 resource "aws_iam_role_policy" "application_secret_read" {
-  count = var.create_iam_role && var.enable_application_secret_read ? 1 : 0
+  count = var.create_iam_role && var.application_secret.enable_read ? 1 : 0
 
   name = "${local.name_prefix}-secret-read"
   role = aws_iam_role.this[0].name

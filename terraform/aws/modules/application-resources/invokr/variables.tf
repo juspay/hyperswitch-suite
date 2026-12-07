@@ -217,60 +217,39 @@ variable "kms" {
   }
 }
 
-variable "create_application_secret" {
-  description = "Optional bootstrap-configuration container used by External Secrets or another delivery process. Invokr does not read AWS Secrets Manager directly"
-  type        = bool
-  default     = false
-}
-
-variable "existing_application_secret_arn" {
-  description = "ARN of an existing Invokr application secret. Mutually exclusive with create_application_secret"
-  type        = string
-  default     = null
-}
-
-variable "application_secret_name" {
-  description = "Name of the application secret to create. When the secret is neither created nor passed as an existing ARN, this names an externally managed secret for enable_application_secret_read"
-  type        = string
-  default     = null
-}
-
-variable "enable_application_secret_read" {
-  description = "Grant the IAM role secretsmanager:GetSecretValue and DescribeSecret on the application secret: the created secret, existing_application_secret_arn, or otherwise a secret named application_secret_name in this account and region that is managed outside this module"
-  type        = bool
-  default     = false
-}
-
-variable "application_secret_description" {
-  description = "Description for the application secret"
-  type        = string
-  default     = null
-}
-
-variable "application_secret_kms_key_id" {
-  description = "KMS key for the application secret. Defaults to the effective module KMS key"
-  type        = string
-  default     = null
-}
-
-variable "application_secret_recovery_window_in_days" {
-  description = "Number of days Secrets Manager waits before deleting the application secret"
-  type        = number
-  default     = 7
+variable "application_secret" {
+  description = "Bootstrap secret configuration: create an empty secret with optional regional replicas, or reference an existing secret. Values are populated outside Terraform."
+  type = object({
+    create                  = optional(bool, false)
+    arn                     = optional(string)
+    name                    = optional(string)
+    description             = optional(string)
+    kms_key_id              = optional(string)
+    recovery_window_in_days = optional(number, 7)
+    enable_read             = optional(bool, false)
+    tags                    = optional(map(string), {})
+    replicas = optional(map(object({
+      kms_key_id = optional(string)
+    })), {})
+    force_overwrite_replica_secret = optional(bool, false)
+  })
+  default = {}
 
   validation {
-    condition = (
-      var.application_secret_recovery_window_in_days == 0 ||
-      var.application_secret_recovery_window_in_days >= 7 && var.application_secret_recovery_window_in_days <= 30
-    )
-    error_message = "application_secret_recovery_window_in_days must be 0 or between 7 and 30."
+    condition     = !(var.application_secret.create && var.application_secret.arn != null)
+    error_message = "application_secret.create and application_secret.arn are mutually exclusive."
   }
-}
 
-variable "application_secret_tags" {
-  description = "Additional tags applied to the application secret"
-  type        = map(string)
-  default     = {}
+  validation {
+    condition     = var.application_secret.create || length(var.application_secret.replicas) == 0
+    error_message = "application_secret.replicas requires create = true; replicas are managed from the primary secret."
+  }
+
+  validation {
+    condition = (var.application_secret.recovery_window_in_days == 0 ||
+    var.application_secret.recovery_window_in_days >= 7 && var.application_secret.recovery_window_in_days <= 30)
+    error_message = "application_secret.recovery_window_in_days must be 0 or between 7 and 30."
+  }
 }
 
 variable "create_iam_role" {

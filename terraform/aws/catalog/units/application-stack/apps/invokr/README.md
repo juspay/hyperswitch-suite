@@ -39,13 +39,13 @@ source = "git::https://github.com/juspay/hyperswitch-suite.git//terraform/aws/ca
 | `primary_region` | Required when `is_passive = true`; used to locate the primary region's Invokr unit |
 | `primary_invokr_config_path` | `../../../../<primary_region>/application-stack/apps/invokr` |
 | `kms.key_arn` | Existing key ARN; disables key creation automatically unless `kms.create` is explicitly set |
-| `create_application_secret` | `false`; opt in to an empty Secrets Manager container |
-| `existing_application_secret_arn` | `null`; references an existing container, mutually exclusive with creation |
-| `application_secret_name` | `<environment>/<project>/invokr`; the container to create, or the externally managed secret to grant read access to |
-| `enable_application_secret_read` | `false`; opt in to `GetSecretValue` / `DescribeSecret` for the role on the created, existing, or named secret |
-| `application_secret_description`, `application_secret_kms_key_id` | `null`; module description and effective KMS key |
-| `application_secret_recovery_window_in_days` | `7` |
-| `application_secret_tags`, `tags` | `{}`; additional secret tags / overrides to suite Project, Environment, ManagedBy, Region tags |
+| `application_secret.create` | `false`; opt in to an empty Secrets Manager container |
+| `application_secret.arn` | `null`; references an existing container, mutually exclusive with creation |
+| `application_secret.name` | `<environment>/<project>/invokr`; the container to create, or the externally managed secret to grant read access to |
+| `application_secret.enable_read` | `false`; opt in to `GetSecretValue` / `DescribeSecret` for the role on the created, existing, or named secret |
+| `application_secret.description`, `application_secret.kms_key_id` | `null`; module description and effective KMS key |
+| `application_secret.recovery_window_in_days` | `7` |
+| `application_secret.tags`, `tags` | `{}`; additional secret tags / overrides to suite Project, Environment, ManagedBy, Region tags |
 | `create_database` | `false`; no VPC dependency or database configuration needed by default |
 | `vpc_config_path` | `../../../vpc-network`; used only when database creation is enabled |
 | `database_config` | Required when creating a database; accepts the released module's database object except VPC/subnets, which always come from the dependency |
@@ -63,10 +63,10 @@ Secrets Manager is optional: creating a container does not create a secret
 version or populate values. An external delivery process encrypts bootstrap
 values with the effective KMS key and populates/copies them to Kubernetes;
 External Secrets Operator needs its own separate permissions unless it uses the
-Invokr service account with `enable_application_secret_read`. A secret that is
+Invokr service account with `application_secret.enable_read`. A secret that is
 created outside Terraform (for example with Secrets Manager replication, which
 this unit does not configure) is granted by name through
-`application_secret_name` and does not have to exist at plan time. No plaintext or
+`application_secret.name` and does not have to exist at plan time. No plaintext or
 ciphertext secret values belong in unit values or Terraform state.
 
 ## Opt-In Database
@@ -169,3 +169,32 @@ and HCL syntax. This does not evaluate Stacks values, resolve dependencies, or
 validate Terraform resources. Full validation requires a generated consuming
 stack with real root/values and initialized module/provider dependencies;
 run Terragrunt/Terraform validation and review a plan there before applying.
+
+### Application secret configuration
+
+Use one `application_secret` object (replaces the former individual secret inputs):
+
+```hcl
+application_secret = {
+  create      = true
+  name        = "sandbox/hyperswitch/invokr"
+  enable_read = true
+  replicas = {
+    "ap-south-2" = { kms_key_id = "arn:aws:kms:ap-south-2:123456789012:key/replica-key-id" }
+  }
+}
+```
+
+Replicas are created and managed from the primary region. In a regional deployment,
+use `application_secret = { arn = "<regional-replica-secret-arn>", enable_read = true }`.
+To reference another existing secret, use its ARN with `create = false` (the default).
+Each replica's KMS key must belong to its destination region. Removing a replica
+entry removes that replica. `force_overwrite_replica_secret` defaults to false.
+
+`enable_read` attaches the module's inline IAM role policy for `GetSecretValue` and
+`DescribeSecret` and requires `create_iam_role = true`. Additional permissions can
+be supplied through the existing `inline_policies` map, as in other application
+modules. For a secret encrypted with a separate customer managed key, include
+`kms:Decrypt` on that key in `inline_policies` and authorize the role in its key
+policy. The application KMS decryption option covers only the module's effective
+KMS key. Secret values remain managed outside Terraform.
