@@ -1,10 +1,12 @@
+# Stacks that generate their root configuration through a `_commons` unit keep
+# it at <stack>/_commons/root.hcl; every other stack has a parent root.hcl.
 include "root" {
-  path   = find_in_parent_folders("root.hcl")
+  path   = try(find_in_parent_folders("_commons/root.hcl"), find_in_parent_folders("root.hcl"))
   expose = true
 }
 
 terraform {
-  source = "git::https://github.com/juspay/hyperswitch-suite.git//terraform/aws/modules/application-resources/invokr?ref=invokr-v0.1.1"
+  source = "git::https://github.com/juspay/hyperswitch-suite.git//terraform/aws/modules/application-resources/invokr?ref=invokr-v0.1.2"
 }
 
 dependency "eks" {
@@ -14,7 +16,20 @@ dependency "eks" {
     oidc_provider_arn = "arn:aws:iam::123456789012:oidc-provider/oidc.eks.us-east-1.amazonaws.com/id/MOCK"
     cluster_name      = "mock-cluster"
   }
-  mock_outputs_merge_strategy_with_state  = "shallow"
+  mock_outputs_merge_strategy_with_state = "shallow"
+}
+
+# The primary region's Invokr unit, for its multi-region KMS key. Enabled only
+# on a passive stack that creates its own key, where this unit creates a replica
+# of the primary key (same pattern as the hyperswitch unit).
+dependency "invokr_primary" {
+  config_path = try(values.primary_invokr_config_path, try("../../../../${values.primary_region}/application-stack/apps/invokr", null))
+  enabled     = local.create_kms_replica
+
+  mock_outputs = {
+    kms_key_arn = "arn:aws:kms:us-east-1:123456789012:key/mrk-00000000000000000000000000000000"
+  }
+  mock_outputs_merge_strategy_with_state = "shallow"
 }
 
 dependency "vpc" {
@@ -25,7 +40,17 @@ dependency "vpc" {
     vpc_id              = "vpc-12345678"
     database_subnet_ids = ["subnet-12345678", "subnet-87654321"]
   }
-  mock_outputs_merge_strategy_with_state  = "shallow"
+  mock_outputs_merge_strategy_with_state = "shallow"
+}
+
+locals {
+  # A passive stack replicates the primary region's key unless the caller
+  # supplies an existing key or explicitly disables key creation.
+  create_kms_replica = (
+    try(values.is_passive, false) &&
+    try(values.kms.key_arn, null) == null &&
+    try(values.kms.create, true)
+  )
 }
 
 inputs = {
@@ -49,7 +74,8 @@ inputs = {
     }
   }
 
-  # The module supplies only key-scoped Decrypt/DescribeKey permissions.
+  # The module supplies only key-scoped Decrypt/DescribeKey permissions and,
+  # when enabled below, read access to the application secret.
   assume_role_principals       = []
   aws_managed_policy_names     = []
   customer_managed_policy_arns = []
@@ -59,9 +85,14 @@ inputs = {
     create              = try(values.kms.key_arn, null) == null
     enable_key_rotation = true
     multi_region        = false
+    create_replica      = local.create_kms_replica
+    primary_key_arn     = local.create_kms_replica ? dependency.invokr_primary.outputs.kms_key_arn : null
   }, try(values.kms, {}))
 
   # An optional empty container; ciphertext delivery remains outside Terraform.
+  # With neither a created nor an existing secret, application_secret_name names
+  # a secret managed outside Terraform for enable_application_secret_read.
+  enable_application_secret_read             = try(values.enable_application_secret_read, false)
   create_application_secret                  = try(values.create_application_secret, false)
   existing_application_secret_arn            = try(values.existing_application_secret_arn, null)
   application_secret_name                    = try(values.application_secret_name, "${include.root.locals.environment.full}/${include.root.locals.project_name}/invokr")

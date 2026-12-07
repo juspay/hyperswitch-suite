@@ -230,9 +230,15 @@ variable "existing_application_secret_arn" {
 }
 
 variable "application_secret_name" {
-  description = "Name of the application secret to create"
+  description = "Name of the application secret to create. When the secret is neither created nor passed as an existing ARN, this names an externally managed secret for enable_application_secret_read"
   type        = string
   default     = null
+}
+
+variable "enable_application_secret_read" {
+  description = "Grant the IAM role secretsmanager:GetSecretValue and DescribeSecret on the application secret: the created secret, existing_application_secret_arn, or otherwise a secret named application_secret_name in this account and region that is managed outside this module"
+  type        = bool
+  default     = false
 }
 
 variable "application_secret_description" {

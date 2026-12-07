@@ -61,3 +61,19 @@ resource "terraform_data" "application_secret_validation" {
     }
   }
 }
+
+resource "terraform_data" "application_secret_read_validation" {
+  count = var.enable_application_secret_read ? 1 : 0
+
+  lifecycle {
+    precondition {
+      condition     = var.create_iam_role
+      error_message = "enable_application_secret_read requires create_iam_role = true."
+    }
+
+    precondition {
+      condition     = local.application_secret_enabled || try(trimspace(var.application_secret_name) != "", false)
+      error_message = "enable_application_secret_read requires a created secret, existing_application_secret_arn, or a non-empty application_secret_name."
+    }
+  }
+}
