@@ -37,18 +37,22 @@ jobs:
       has-changes: ${{ steps.changed.outputs.has_changes }}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       - name: Get changed terraform files
         id: changed
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
         run: |
-          if [ "${{ github.event_name }}" == "push" ]; then
+          if [ "${EVENT_NAME}" == "push" ]; then
             CHANGED_FILES=$(git diff --name-only HEAD~1...HEAD -- 'terraform/**/*.tf' 'terraform/**/*.tfvars' | grep -v '.terraform' || true)
           else
-            git fetch origin ${{ github.base_ref }}
-            CHANGED_FILES=$(git diff --name-only origin/${{ github.base_ref }}...HEAD -- 'terraform/**/*.tf' 'terraform/**/*.tfvars' | grep -v '.terraform' || true)
+            git fetch origin "${BASE_REF}"
+            CHANGED_FILES=$(git diff --name-only "origin/${BASE_REF}...HEAD" -- 'terraform/**/*.tf' 'terraform/**/*.tfvars' | grep -v '.terraform' || true)
           fi
 
           if [ -z "$CHANGED_FILES" ]; then
@@ -76,10 +80,12 @@ jobs:
     if: needs.detect-changes.outputs.has-changes == 'true'
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
 
       - name: Run Checkov on changed directories
-        uses: bridgecrewio/checkov-action@master
+        uses: bridgecrewio/checkov-action@fbad74212186c2f7e34d7c9ca11520926da12d14 # master
         id: checkov
         with:
           directory: terraform/
@@ -92,7 +98,7 @@ jobs:
 
       - name: Upload Checkov SARIF results
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: checkov-results
           path: results.sarif
@@ -105,16 +111,20 @@ jobs:
     if: needs.detect-changes.outputs.has-changes == 'true'
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
 
       - name: Run tfsec on changed directories
         id: tfsec
+        env:
+          CHANGED_DIRS_JSON: ${{ needs.detect-changes.outputs.terraform-dirs }}
         run: |
           EXIT_CODE=0
           PASSED_DIRS=""
           FAILED_DIRS=""
 
-          DIRS='${{ needs.detect-changes.outputs.terraform-dirs }}'
+          DIRS="$CHANGED_DIRS_JSON"
 
           for dir in $(echo "$DIRS" | jq -r '.[]'); do
             if [ -z "$dir" ] || [ ! -d "$dir" ]; then
@@ -160,10 +170,12 @@ jobs:
     if: needs.detect-changes.outputs.has-changes == 'true'
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
 
       - name: Run Trivy filesystem scan
-        uses: aquasecurity/trivy-action@master
+        uses: aquasecurity/trivy-action@475ab18123c21804f6ef7a5d0f5c80d7f136cc78 # master
         id: trivy
         with:
           scan-type: fs
@@ -174,7 +186,7 @@ jobs:
 
       - name: Upload Trivy results
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: trivy-results
           path: trivy-results.sarif
@@ -187,11 +199,16 @@ jobs:
     if: always()
     steps:
       - name: Generate summary
+        env:
+          DETECTED_CHANGES: ${{ needs.detect-changes.outputs.has-changes }}
+          JOB_CHECKOV_RESULT: ${{ needs.checkov.result }}
+          JOB_TFSEC_RESULT: ${{ needs.tfsec.result }}
+          JOB_TRIVY_RESULT: ${{ needs.trivy.result }}
         run: |
           echo "## Security Scan Results" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
 
-          HAS_CHANGES='${{ needs.detect-changes.outputs.has-changes }}'
+          HAS_CHANGES="$DETECTED_CHANGES"
 
           if [ "$HAS_CHANGES" != "true" ]; then
             echo "No terraform files changed in this PR." >> $GITHUB_STEP_SUMMARY
@@ -201,9 +218,9 @@ jobs:
           echo "| Scanner | Status |" >> $GITHUB_STEP_SUMMARY
           echo "|---------|--------|" >> $GITHUB_STEP_SUMMARY
 
-          CHECKOV_RESULT="${{ needs.checkov.result }}"
-          TFSEC_RESULT="${{ needs.tfsec.result }}"
-          TRIVY_RESULT="${{ needs.trivy.result }}"
+          CHECKOV_RESULT="${JOB_CHECKOV_RESULT}"
+          TFSEC_RESULT="${JOB_TFSEC_RESULT}"
+          TRIVY_RESULT="${JOB_TRIVY_RESULT}"
 
           if [ "$CHECKOV_RESULT" == "success" ]; then
             echo "| Checkov | PASSED |" >> $GITHUB_STEP_SUMMARY
@@ -230,17 +247,22 @@ jobs:
           fi
 
       - name: Check required results
+        env:
+          DETECTED_CHANGES: ${{ needs.detect-changes.outputs.has-changes }}
+          JOB_CHECKOV_RESULT: ${{ needs.checkov.result }}
+          JOB_TFSEC_RESULT: ${{ needs.tfsec.result }}
+          JOB_TRIVY_RESULT: ${{ needs.trivy.result }}
         run: |
-          HAS_CHANGES='${{ needs.detect-changes.outputs.has-changes }}'
+          HAS_CHANGES="$DETECTED_CHANGES"
 
           if [ "$HAS_CHANGES" != "true" ]; then
             echo "No terraform changes to scan"
             exit 0
           fi
 
-          CHECKOV_RESULT="${{ needs.checkov.result }}"
-          TFSEC_RESULT="${{ needs.tfsec.result }}"
-          TRIVY_RESULT="${{ needs.trivy.result }}"
+          CHECKOV_RESULT="${JOB_CHECKOV_RESULT}"
+          TFSEC_RESULT="${JOB_TFSEC_RESULT}"
+          TRIVY_RESULT="${JOB_TRIVY_RESULT}"
 
           FAILED="false"
 

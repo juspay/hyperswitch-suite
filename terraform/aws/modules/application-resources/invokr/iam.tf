@@ -75,6 +75,28 @@ resource "aws_iam_role_policy" "kms_decrypt" {
   })
 }
 
+# Lets the role read the bootstrap secret, for delivery tools such as External
+# Secrets Operator that authenticate with the application service account.
+resource "aws_iam_role_policy" "application_secret_read" {
+  count = var.create_iam_role && var.application_secret.enable_read ? 1 : 0
+
+  name = "${local.name_prefix}-secret-read"
+  role = aws_iam_role.this[0].name
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Sid      = "AllowInvokrApplicationSecretRead"
+        Effect   = "Allow"
+        Action   = ["secretsmanager:GetSecretValue", "secretsmanager:DescribeSecret"]
+        Resource = local.application_secret_read_arn
+      }
+    ]
+  })
+
+  depends_on = [terraform_data.application_secret_read_validation]
+}
+
 resource "aws_iam_role_policy_attachment" "aws_managed" {
   for_each = var.create_iam_role ? toset(var.aws_managed_policy_names) : toset([])
 

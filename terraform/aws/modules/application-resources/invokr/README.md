@@ -163,8 +163,10 @@ module "invokr" {
 
   # Optional: create an empty container for External Secrets to read from.
   # Omit these settings when ciphertext is delivered directly to Kubernetes.
-  create_application_secret = true
-  application_secret_name   = "sandbox/invokr"
+  application_secret = {
+    create = true
+    name = "sandbox/invokr"
+  }
 
   create_iam_role                  = true
   enable_application_kms_decryption = true
@@ -218,9 +220,43 @@ When application-side KMS decryption is enabled with an existing key, the caller
 Use an existing application secret instead of creating one:
 
 ```hcl
-create_application_secret       = false
-existing_application_secret_arn = "arn:aws:secretsmanager:ap-south-1:123456789012:secret:sandbox/invokr-example"
+application_secret = {
+  create = false
+  arn = "arn:aws:secretsmanager:ap-south-1:123456789012:secret:sandbox/invokr-example"
+}
 ```
+
+### Secret read access for the IAM role
+
+Invokr never reads Secrets Manager itself, but a delivery tool that
+authenticates with the application service account (for example an External
+Secrets Operator `SecretStore` using the Invokr service account) needs to read
+the bootstrap secret. Set `enable_application_secret_read = true` to attach an
+inline policy with `secretsmanager:GetSecretValue` and
+`secretsmanager:DescribeSecret` on exactly one secret:
+
+- the secret created by this module, or
+- `application_secret.arn`, or
+- when neither is set, the secret named `application_secret.name` in this
+  account and region.
+
+The last form is for a secret managed outside Terraform, such as one created in
+the primary region with a Secrets Manager replica in each passive region. It
+does not look the secret up, so the secret does not have to exist at plan time.
+A replica keeps the primary's name and suffix, so each region's role matches its
+local copy:
+
+```hcl
+application_secret = {
+  create = false
+  name = "sandbox/invokr"
+  enable_read = true
+}
+```
+
+The module's KMS policy lets the role decrypt with the effective Invokr key. If
+the secret is encrypted with a different key, grant the role access to that key
+separately.
 
 ## Security-group integration
 
@@ -237,12 +273,13 @@ terraform validate
 terraform test
 ```
 
-The tests cover single-region creation, multi-region primary/replica creation,
-existing-key configuration, and invalid replica inputs. Mocked plans do not
+The tests in `tests/` cover the application-secret read grant: off by default,
+an externally managed secret matched by name, a module-created secret, and the
+rejected input combinations. Mocked plans do not
 verify AWS key policies, regional connectivity, or actual ciphertext decryption;
 review a real consuming-stack plan and test these before deployment.
 
-Release the updated module as `invokr-v0.1.1` before publishing/consuming the
+Release the updated module as `invokr-v0.1.2` before publishing/consuming the
 catalog unit pinned to that tag. Release tags are not created by this change.
 
 ## Non-goals
@@ -284,15 +321,18 @@ This module does not:
 | Name | Type |
 |------|------|
 | [aws_iam_role.this](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_role) | resource |
+| [aws_iam_role_policy.application_secret_read](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_role_policy) | resource |
 | [aws_iam_role_policy.inline](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_role_policy) | resource |
 | [aws_iam_role_policy.kms_decrypt](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_role_policy) | resource |
 | [aws_iam_role_policy_attachment.aws_managed](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_role_policy_attachment) | resource |
 | [aws_iam_role_policy_attachment.customer_managed](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_role_policy_attachment) | resource |
 | [aws_secretsmanager_secret.application](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/secretsmanager_secret) | resource |
+| [terraform_data.application_secret_read_validation](https://registry.terraform.io/providers/hashicorp/terraform/latest/docs/resources/data) | resource |
 | [terraform_data.application_secret_validation](https://registry.terraform.io/providers/hashicorp/terraform/latest/docs/resources/data) | resource |
 | [terraform_data.database_validation](https://registry.terraform.io/providers/hashicorp/terraform/latest/docs/resources/data) | resource |
 | [aws_caller_identity.current](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/caller_identity) | data source |
 | [aws_kms_key.existing](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/kms_key) | data source |
+| [aws_partition.current](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/partition) | data source |
 | [aws_region.current](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/region) | data source |
 | [aws_secretsmanager_secret.existing_application](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/secretsmanager_secret) | data source |
 
@@ -302,22 +342,16 @@ This module does not:
 |------|-------------|------|---------|:--------:|
 | <a name="input_additional_assume_role_statements"></a> [additional\_assume\_role\_statements](#input\_additional\_assume\_role\_statements) | Additional IAM trust-policy statements | `list(any)` | `[]` | no |
 | <a name="input_app_name"></a> [app\_name](#input\_app\_name) | Application name used for resource naming and tagging | `string` | `"invokr"` | no |
-| <a name="input_application_secret_description"></a> [application\_secret\_description](#input\_application\_secret\_description) | Description for the application secret | `string` | `null` | no |
-| <a name="input_application_secret_kms_key_id"></a> [application\_secret\_kms\_key\_id](#input\_application\_secret\_kms\_key\_id) | KMS key for the application secret. Defaults to the effective module KMS key | `string` | `null` | no |
-| <a name="input_application_secret_name"></a> [application\_secret\_name](#input\_application\_secret\_name) | Name of the application secret to create | `string` | `null` | no |
-| <a name="input_application_secret_recovery_window_in_days"></a> [application\_secret\_recovery\_window\_in\_days](#input\_application\_secret\_recovery\_window\_in\_days) | Number of days Secrets Manager waits before deleting the application secret | `number` | `7` | no |
-| <a name="input_application_secret_tags"></a> [application\_secret\_tags](#input\_application\_secret\_tags) | Additional tags applied to the application secret | `map(string)` | `{}` | no |
+| <a name="input_application_secret"></a> [application\_secret](#input\_application\_secret) | Bootstrap secret configuration: create an empty secret with optional regional replicas, or reference an existing secret. Values are populated outside Terraform. | <pre>object({<br/>    create                  = optional(bool, false)<br/>    arn                     = optional(string)<br/>    name                    = optional(string)<br/>    description             = optional(string)<br/>    kms_key_id              = optional(string)<br/>    recovery_window_in_days = optional(number, 7)<br/>    enable_read             = optional(bool, false)<br/>    tags                    = optional(map(string), {})<br/>    replicas = optional(map(object({<br/>      kms_key_id = optional(string)<br/>    })), {})<br/>    force_overwrite_replica_secret = optional(bool, false)<br/>  })</pre> | `{}` | no |
 | <a name="input_assume_role_principals"></a> [assume\_role\_principals](#input\_assume\_role\_principals) | AWS principal ARNs allowed to assume the role | `list(string)` | `[]` | no |
 | <a name="input_aws_managed_policy_names"></a> [aws\_managed\_policy\_names](#input\_aws\_managed\_policy\_names) | AWS-managed policy names to attach to the role | `list(string)` | `[]` | no |
 | <a name="input_cluster_service_accounts"></a> [cluster\_service\_accounts](#input\_cluster\_service\_accounts) | Map of EKS cluster names to OIDC providers and Kubernetes service accounts allowed to assume the role | <pre>map(object({<br/>    oidc_provider_arn = string<br/>    service_accounts = list(object({<br/>      namespace = string<br/>      name      = string<br/>    }))<br/>  }))</pre> | `{}` | no |
-| <a name="input_create_application_secret"></a> [create\_application\_secret](#input\_create\_application\_secret) | Optional bootstrap-configuration container used by External Secrets or another delivery process. Invokr does not read AWS Secrets Manager directly | `bool` | `false` | no |
 | <a name="input_create_database"></a> [create\_database](#input\_create\_database) | Whether to create an Aurora PostgreSQL database for Invokr | `bool` | `false` | no |
 | <a name="input_create_iam_role"></a> [create\_iam\_role](#input\_create\_iam\_role) | Whether to create an IAM role for the Invokr Kubernetes service account | `bool` | `false` | no |
 | <a name="input_customer_managed_policy_arns"></a> [customer\_managed\_policy\_arns](#input\_customer\_managed\_policy\_arns) | Customer-managed policy ARNs to attach to the role | `list(string)` | `[]` | no |
 | <a name="input_database_config"></a> [database\_config](#input\_database\_config) | Aurora PostgreSQL configuration. Required when create\_database is true. An existing db\_cluster\_parameter\_group\_name must already load pg\_cron and set cron.database\_name to database\_name | <pre>object({<br/>    vpc_id                                    = string<br/>    subnet_ids                                = list(string)<br/>    cluster_identifier                        = optional(string)<br/>    cluster_identifier_prefix                 = optional(string)<br/>    database_name                             = optional(string)<br/>    engine                                    = optional(string, "aurora-postgresql")<br/>    engine_version                            = optional(string)<br/>    engine_mode                               = optional(string, "provisioned")<br/>    engine_lifecycle_support                  = optional(string, "open-source-rds-extended-support")<br/>    cluster_scalability_type                  = optional(string)<br/>    master_username                           = optional(string)<br/>    master_password                           = optional(string)<br/>    manage_master_user_password               = optional(bool)<br/>    master_password_secretsmanager_secret_id  = optional(string)<br/>    master_password_secretsmanager_secret_key = optional(string)<br/>    master_user_secret_kms_key_id             = optional(string)<br/>    db_cluster_instance_class                 = optional(string)<br/>    availability_zones                        = optional(list(string))<br/>    allocated_storage                         = optional(number)<br/>    storage_type                              = optional(string)<br/>    iops                                      = optional(number)<br/>    network_type                              = optional(string, "IPV4")<br/>    port                                      = optional(number, 5432)<br/>    create_db_subnet_group                    = optional(bool, true)<br/>    db_subnet_group_name                      = optional(string)<br/>    vpc_security_group_ids                    = optional(list(string), [])<br/>    db_cluster_parameter_group_name           = optional(string)<br/>    db_instance_parameter_group_name          = optional(string)<br/>    backup_retention_period                   = optional(number, 7)<br/>    preferred_backup_window                   = optional(string)<br/>    preferred_maintenance_window              = optional(string)<br/>    skip_final_snapshot                       = optional(bool, false)<br/>    final_snapshot_identifier                 = optional(string)<br/>    snapshot_identifier                       = optional(string)<br/>    copy_tags_to_snapshot                     = optional(bool, true)<br/>    storage_encrypted                         = optional(bool, true)<br/>    deletion_protection                       = optional(bool, false)<br/>    delete_automated_backups                  = optional(bool, true)<br/>    iam_database_authentication_enabled       = optional(bool, false)<br/>    iam_roles                                 = optional(list(string), [])<br/>    domain                                    = optional(string)<br/>    domain_iam_role_name                      = optional(string)<br/>    allow_major_version_upgrade               = optional(bool)<br/>    apply_immediately                         = optional(bool)<br/>    enabled_cloudwatch_logs_exports           = optional(list(string), ["postgresql"])<br/>    performance_insights_enabled              = optional(bool, false)<br/>    performance_insights_kms_key_id           = optional(string)<br/>    performance_insights_retention_period     = optional(number, 7)<br/>    monitoring_interval                       = optional(number, 0)<br/>    monitoring_role_arn                       = optional(string)<br/>    database_insights_mode                    = optional(string, "standard")<br/>    enable_http_endpoint                      = optional(bool, false)<br/>    enable_local_write_forwarding             = optional(bool)<br/>    replication_source_identifier             = optional(string)<br/>    source_region                             = optional(string)<br/>    backtrack_window                          = optional(number, 0)<br/>    ca_certificate_identifier                 = optional(string)<br/>    db_system_id                              = optional(string)<br/>    create_security_group                     = optional(bool, true)<br/>    security_group_name                       = optional(string)<br/>    security_group_description                = optional(string)<br/>    scaling_configuration                     = optional(any)<br/>    serverlessv2_scaling_configuration        = optional(any)<br/>    restore_to_point_in_time                  = optional(any)<br/>    s3_import                                 = optional(any)<br/>    create_global_cluster                     = optional(bool, false)<br/>    global_cluster_identifier                 = optional(string)<br/>    global_deletion_protection                = optional(bool, true)<br/>    enable_global_write_forwarding            = optional(bool, false)<br/>    use_existing_as_global_primary            = optional(bool, false)<br/>    source_db_cluster_identifier              = optional(string)<br/>    create_custom_parameter_group             = optional(bool, false)<br/>    custom_parameter_group_name               = optional(string)<br/>    custom_parameter_group_family             = optional(string)<br/>    custom_parameter_group_description        = optional(string)<br/>    custom_parameter_group_parameters = optional(list(object({<br/>      name         = string<br/>      value        = string<br/>      apply_method = optional(string, "immediate")<br/>    })), [])<br/>    cluster_instances = optional(map(object({<br/>      identifier                            = optional(string)<br/>      identifier_prefix                     = optional(string)<br/>      instance_class                        = string<br/>      engine                                = optional(string)<br/>      engine_version                        = optional(string)<br/>      publicly_accessible                   = optional(bool, false)<br/>      db_parameter_group_name               = optional(string)<br/>      apply_immediately                     = optional(bool)<br/>      monitoring_role_arn                   = optional(string)<br/>      monitoring_interval                   = optional(number, 0)<br/>      promotion_tier                        = optional(number, 0)<br/>      availability_zone                     = optional(string)<br/>      preferred_backup_window               = optional(string)<br/>      preferred_maintenance_window          = optional(string)<br/>      auto_minor_version_upgrade            = optional(bool, true)<br/>      performance_insights_enabled          = optional(bool)<br/>      performance_insights_kms_key_id       = optional(string)<br/>      performance_insights_retention_period = optional(number, 7)<br/>      copy_tags_to_snapshot                 = optional(bool, false)<br/>      ca_cert_identifier                    = optional(string)<br/>      custom_iam_instance_profile           = optional(string)<br/>      force_destroy                         = optional(bool, false)<br/>      tags                                  = optional(map(string), {})<br/>    })), {})<br/>    tags = optional(map(string), {})<br/>  })</pre> | `null` | no |
 | <a name="input_enable_application_kms_decryption"></a> [enable\_application\_kms\_decryption](#input\_enable\_application\_kms\_decryption) | Attach kms:Decrypt and kms:DescribeKey permissions for Invokr's KMS-enabled image | `bool` | `false` | no |
 | <a name="input_environment"></a> [environment](#input\_environment) | Environment name (for example, sandbox, dev, or prod) | `string` | n/a | yes |
-| <a name="input_existing_application_secret_arn"></a> [existing\_application\_secret\_arn](#input\_existing\_application\_secret\_arn) | ARN of an existing Invokr application secret. Mutually exclusive with create\_application\_secret | `string` | `null` | no |
 | <a name="input_force_detach_policies"></a> [force\_detach\_policies](#input\_force\_detach\_policies) | Whether to detach policies before destroying the IAM role | `bool` | `true` | no |
 | <a name="input_inline_policies"></a> [inline\_policies](#input\_inline\_policies) | Additional inline IAM policies keyed by policy name | `map(string)` | `{}` | no |
 | <a name="input_kms"></a> [kms](#input\_kms) | Shared KMS key configuration. Create a key or provide an existing key ARN | <pre>object({<br/>    create                             = optional(bool, false)<br/>    create_replica                     = optional(bool, false)<br/>    primary_key_arn                    = optional(string)<br/>    key_arn                            = optional(string)<br/>    description                        = optional(string)<br/>    multi_region                       = optional(bool, false)<br/>    deletion_window_in_days            = optional(number, 30)<br/>    enable_key_rotation                = optional(bool, true)<br/>    rotation_period_in_days            = optional(number)<br/>    bypass_policy_lockout_safety_check = optional(bool)<br/>    aliases                            = optional(list(string), [])<br/>    aliases_use_name_prefix            = optional(bool, false)<br/>    key_administrators                 = optional(list(string), [])<br/>    key_users                          = optional(list(string), [])<br/>    key_service_users                  = optional(list(string), [])<br/>    key_owners                         = optional(list(string), [])<br/>    source_policy_documents            = optional(list(string), [])<br/>  })</pre> | `{}` | no |
@@ -336,6 +370,7 @@ This module does not:
 | <a name="output_account_id"></a> [account\_id](#output\_account\_id) | AWS account ID |
 | <a name="output_application_secret_arn"></a> [application\_secret\_arn](#output\_application\_secret\_arn) | ARN of the created or existing application secret |
 | <a name="output_application_secret_name"></a> [application\_secret\_name](#output\_application\_secret\_name) | Name of the created or existing application secret |
+| <a name="output_application_secret_replicas"></a> [application\_secret\_replicas](#output\_application\_secret\_replicas) | Replication status and configuration for the created secret |
 | <a name="output_database_cluster_arn"></a> [database\_cluster\_arn](#output\_database\_cluster\_arn) | Aurora cluster ARN |
 | <a name="output_database_cluster_id"></a> [database\_cluster\_id](#output\_database\_cluster\_id) | Aurora cluster ID |
 | <a name="output_database_custom_parameter_group_name"></a> [database\_custom\_parameter\_group\_name](#output\_database\_custom\_parameter\_group\_name) | Name of the custom Aurora cluster parameter group |
@@ -357,3 +392,32 @@ This module does not:
 | <a name="output_region"></a> [region](#output\_region) | AWS region where resources are managed |
 | <a name="output_role_arn"></a> [role\_arn](#output\_role\_arn) | ARN of the Invokr IAM/IRSA role |
 <!-- END_TF_DOCS -->
+
+### Application secret configuration
+
+Use one `application_secret` object (replaces the former individual secret inputs):
+
+```hcl
+application_secret = {
+  create      = true
+  name        = "sandbox/hyperswitch/invokr"
+  enable_read = true
+  replicas = {
+    "ap-south-2" = { kms_key_id = "arn:aws:kms:ap-south-2:123456789012:key/replica-key-id" }
+  }
+}
+```
+
+Replicas are created and managed from the primary region. In a regional deployment,
+use `application_secret = { arn = "<regional-replica-secret-arn>", enable_read = true }`.
+To reference another existing secret, use its ARN with `create = false` (the default).
+Each replica's KMS key must belong to its destination region. Removing a replica
+entry removes that replica. `force_overwrite_replica_secret` defaults to false.
+
+`enable_read` attaches the module's inline IAM role policy for `GetSecretValue` and
+`DescribeSecret` and requires `create_iam_role = true`. Additional permissions can
+be supplied through the existing `inline_policies` map, as in other application
+modules. For a secret encrypted with a separate customer managed key, include
+`kms:Decrypt` on that key in `inline_policies` and authorize the role in its key
+policy. The application KMS decryption option covers only the module's effective
+KMS key. Secret values remain managed outside Terraform.

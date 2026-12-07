@@ -36,5 +36,18 @@ locals {
   }
 
   assume_role_principals_enabled = length(var.assume_role_principals) > 0
-  application_secret_enabled     = var.create_application_secret || var.existing_application_secret_arn != null
+  application_secret_enabled     = var.application_secret.create || var.application_secret.arn != null
+
+  # A secret managed outside this module is matched by name. Secrets Manager
+  # appends a six-character suffix to the name in every secret ARN, and a
+  # replicated secret keeps the same name and suffix in the replica region.
+  application_secret_read_arn = var.application_secret.create ? aws_secretsmanager_secret.application[0].arn : (
+    var.application_secret.arn != null
+    ? data.aws_secretsmanager_secret.existing_application[0].arn
+    : (
+      var.application_secret.name != null
+      ? "arn:${data.aws_partition.current.partition}:secretsmanager:${local.region}:${data.aws_caller_identity.current.account_id}:secret:${var.application_secret.name}-??????"
+      : null
+    )
+  )
 }
