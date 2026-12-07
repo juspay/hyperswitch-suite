@@ -90,10 +90,16 @@ inputs = {
   }, try(values.kms, {}))
 
   # An optional empty container; ciphertext delivery remains outside Terraform.
-  application_secret = merge(
-    { name = "${include.root.locals.environment.full}/${include.root.locals.project_name}/invokr" },
-    try(values.application_secret, {})
-  )
+  # With neither a created nor an existing secret, application_secret_name names
+  # a secret managed outside Terraform for enable_application_secret_read.
+  enable_application_secret_read             = try(values.enable_application_secret_read, false)
+  create_application_secret                  = try(values.create_application_secret, false)
+  existing_application_secret_arn            = try(values.existing_application_secret_arn, null)
+  application_secret_name                    = try(values.application_secret_name, "${include.root.locals.environment.full}/${include.root.locals.project_name}/invokr")
+  application_secret_description             = try(values.application_secret_description, null)
+  application_secret_kms_key_id              = try(values.application_secret_kms_key_id, null)
+  application_secret_recovery_window_in_days = try(values.application_secret_recovery_window_in_days, 7)
+  application_secret_tags                    = try(values.application_secret_tags, {})
 
   create_database = try(values.create_database, false)
   # No implicit sizing or default parameter group: pg_cron is validated by the module.
