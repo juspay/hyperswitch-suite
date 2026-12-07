@@ -376,10 +376,10 @@ This module does not:
 | <a name="input_additional_assume_role_statements"></a> [additional\_assume\_role\_statements](#input\_additional\_assume\_role\_statements) | Additional IAM trust-policy statements | `list(any)` | `[]` | no |
 | <a name="input_app_name"></a> [app\_name](#input\_app\_name) | Application name used for resource naming and tagging | `string` | `"invokr"` | no |
 | <a name="input_application_secret_description"></a> [application\_secret\_description](#input\_application\_secret\_description) | Description for the application secret | `string` | `null` | no |
+| <a name="input_application_secret_force_overwrite_replica"></a> [application\_secret\_force\_overwrite\_replica](#input\_application\_secret\_force\_overwrite\_replica) | Overwrite a secret with the same name that already exists in a replica region | `bool` | `false` | no |
 | <a name="input_application_secret_kms_key_id"></a> [application\_secret\_kms\_key\_id](#input\_application\_secret\_kms\_key\_id) | KMS key for the application secret. Defaults to the effective module KMS key | `string` | `null` | no |
 | <a name="input_application_secret_name"></a> [application\_secret\_name](#input\_application\_secret\_name) | Name of the application secret to create. When the secret is neither created nor passed as an existing ARN, this names an externally managed secret for enable\_application\_secret\_read | `string` | `null` | no |
 | <a name="input_application_secret_recovery_window_in_days"></a> [application\_secret\_recovery\_window\_in\_days](#input\_application\_secret\_recovery\_window\_in\_days) | Number of days Secrets Manager waits before deleting the application secret | `number` | `7` | no |
-| <a name="input_application_secret_force_overwrite_replica"></a> [application\_secret\_force\_overwrite\_replica](#input\_application\_secret\_force\_overwrite\_replica) | Overwrite a secret with the same name that already exists in a replica region | `bool` | `false` | no |
 | <a name="input_application_secret_replicas"></a> [application\_secret\_replicas](#input\_application\_secret\_replicas) | Regions to replicate the created application secret to, with Secrets Manager replication. kms\_key\_id is the replica's encryption key in that region; null uses the AWS managed aws/secretsmanager key. Requires create\_application\_secret = true | <pre>list(object({<br/>    region     = string<br/>    kms_key_id = optional(string)<br/>  }))</pre> | `[]` | no |
 | <a name="input_application_secret_tags"></a> [application\_secret\_tags](#input\_application\_secret\_tags) | Additional tags applied to the application secret | `map(string)` | `{}` | no |
 | <a name="input_assume_role_principals"></a> [assume\_role\_principals](#input\_assume\_role\_principals) | AWS principal ARNs allowed to assume the role | `list(string)` | `[]` | no |
@@ -412,6 +412,7 @@ This module does not:
 | <a name="output_account_id"></a> [account\_id](#output\_account\_id) | AWS account ID |
 | <a name="output_application_secret_arn"></a> [application\_secret\_arn](#output\_application\_secret\_arn) | ARN of the created or existing application secret |
 | <a name="output_application_secret_name"></a> [application\_secret\_name](#output\_application\_secret\_name) | Name of the created or existing application secret |
+| <a name="output_application_secret_replica_regions"></a> [application\_secret\_replica\_regions](#output\_application\_secret\_replica\_regions) | Regions the created application secret is replicated to |
 | <a name="output_database_cluster_arn"></a> [database\_cluster\_arn](#output\_database\_cluster\_arn) | Aurora cluster ARN |
 | <a name="output_database_cluster_id"></a> [database\_cluster\_id](#output\_database\_cluster\_id) | Aurora cluster ID |
 | <a name="output_database_custom_parameter_group_name"></a> [database\_custom\_parameter\_group\_name](#output\_database\_custom\_parameter\_group\_name) | Name of the custom Aurora cluster parameter group |
@@ -428,7 +429,6 @@ This module does not:
 | <a name="output_iam_role_name"></a> [iam\_role\_name](#output\_iam\_role\_name) | Name of the Invokr IAM/IRSA role |
 | <a name="output_kms_aliases"></a> [kms\_aliases](#output\_kms\_aliases) | Aliases created by this module; empty for an existing key |
 | <a name="output_kms_key_arn"></a> [kms\_key\_arn](#output\_kms\_key\_arn) | ARN of the created or existing KMS key |
-| <a name="output_application_secret_replica_regions"></a> [application\_secret\_replica\_regions](#output\_application\_secret\_replica\_regions) | Regions the created application secret is replicated to |
 | <a name="output_kms_key_enabled"></a> [kms\_key\_enabled](#output\_kms\_key\_enabled) | Whether a created or existing KMS key is configured |
 | <a name="output_kms_key_id"></a> [kms\_key\_id](#output\_kms\_key\_id) | ID of the created or existing KMS key |
 | <a name="output_region"></a> [region](#output\_region) | AWS region where resources are managed |
