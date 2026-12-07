@@ -47,7 +47,7 @@ resource "terraform_data" "database_validation" {
 }
 
 resource "terraform_data" "application_secret_validation" {
-  count = local.application_secret_enabled ? 1 : 0
+  count = local.application_secret_enabled || length(var.application_secret_replicas) > 0 ? 1 : 0
 
   lifecycle {
     precondition {
@@ -58,6 +58,16 @@ resource "terraform_data" "application_secret_validation" {
     precondition {
       condition     = !var.create_application_secret || try(trimspace(var.application_secret_name) != "", false)
       error_message = "application_secret_name must be provided when create_application_secret is true."
+    }
+
+    precondition {
+      condition     = length(var.application_secret_replicas) == 0 || var.create_application_secret
+      error_message = "application_secret_replicas requires create_application_secret = true."
+    }
+
+    precondition {
+      condition     = !contains([for replica in var.application_secret_replicas : replica.region], local.region)
+      error_message = "application_secret_replicas must not include the module's own region."
     }
   }
 }

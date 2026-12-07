@@ -222,6 +222,44 @@ create_application_secret       = false
 existing_application_secret_arn = "arn:aws:secretsmanager:ap-south-1:123456789012:secret:sandbox/invokr-example"
 ```
 
+### Multi-region application secret
+
+For an active/passive deployment, create the secret in the primary region and
+let Secrets Manager replicate it to the passive regions. Only the primary
+region's module call manages the secret; a replica is read-only, so update the
+value in the primary region.
+
+Primary region:
+
+```hcl
+create_application_secret   = true
+application_secret_name     = "sandbox/invokr"
+application_secret_replicas = [{ region = "ap-south-2" }]
+```
+
+Passive region (no secret is created; see the next section for read access):
+
+```hcl
+create_application_secret = false
+application_secret_name   = "sandbox/invokr"
+```
+
+The primary secret is encrypted with the effective Invokr key unless
+`application_secret_kms_key_id` is set. Each replica uses its own
+`kms_key_id`, or the AWS managed `aws/secretsmanager` key when that is null. A
+replica key must exist before the primary region is applied. The Invokr
+multi-region key replica is created by the passive region's own apply, which
+runs after the primary, so leave `kms_key_id` null on the first apply. You can
+switch the replica to that key later and re-apply the primary region.
+
+Changing the replica list updates the secret in place. Removing a region deletes
+that replica. If a secret with the same name already exists in a replica region,
+replication fails unless `application_secret_force_overwrite_replica = true`.
+Before deleting the secret itself, remove its replicas.
+
+Terraform never creates a secret version: populate the value outside Terraform
+in the primary region after the first apply.
+
 ### Secret read access for the IAM role
 
 Invokr never reads Secrets Manager itself, but a delivery tool that
@@ -236,11 +274,10 @@ inline policy with `secretsmanager:GetSecretValue` and
 - when neither is set, the secret named `application_secret_name` in this
   account and region.
 
-The last form is for a secret managed outside Terraform, such as one created in
-the primary region with a Secrets Manager replica in each passive region. It
-does not look the secret up, so the secret does not have to exist at plan time.
-A replica keeps the primary's name and suffix, so each region's role matches its
-local copy:
+The last form covers a replica in a passive region, or a secret managed outside
+Terraform. It does not look the secret up, so the secret does not have to exist
+at plan time. A replica keeps the primary's name and suffix, so each region's
+role matches its local copy:
 
 ```hcl
 create_application_secret      = false
@@ -248,9 +285,10 @@ application_secret_name        = "sandbox/invokr"
 enable_application_secret_read = true
 ```
 
-The module's KMS policy lets the role decrypt with the effective Invokr key. If
-the secret is encrypted with a different key, grant the role access to that key
-separately.
+The module's KMS policy lets the role decrypt with the effective Invokr key. A
+secret or replica encrypted with `aws/secretsmanager` needs no extra key
+permission. If the secret is encrypted with any other key, grant the role
+access to that key separately.
 
 ## Security-group integration
 
@@ -267,14 +305,15 @@ terraform validate
 terraform test
 ```
 
-The tests in `tests/` cover the application-secret read grant: off by default,
-an externally managed secret matched by name, a module-created secret, and the
-rejected input combinations. Mocked plans do not
+The tests in `tests/` cover the application secret: the read grant (off by
+default, a secret matched by name, a module-created secret), replication to
+another region, and the rejected input combinations. Mocked plans do not
 verify AWS key policies, regional connectivity, or actual ciphertext decryption;
 review a real consuming-stack plan and test these before deployment.
 
-Release the updated module as `invokr-v0.1.2` before publishing/consuming the
-catalog unit pinned to that tag. Release tags are not created by this change.
+Release the updated module as `invokr-v0.1.2`. The catalog unit in this
+repository still pins `invokr-v0.1.1`. Release tags are not created by this
+change.
 
 ## Non-goals
 
@@ -340,6 +379,8 @@ This module does not:
 | <a name="input_application_secret_kms_key_id"></a> [application\_secret\_kms\_key\_id](#input\_application\_secret\_kms\_key\_id) | KMS key for the application secret. Defaults to the effective module KMS key | `string` | `null` | no |
 | <a name="input_application_secret_name"></a> [application\_secret\_name](#input\_application\_secret\_name) | Name of the application secret to create. When the secret is neither created nor passed as an existing ARN, this names an externally managed secret for enable\_application\_secret\_read | `string` | `null` | no |
 | <a name="input_application_secret_recovery_window_in_days"></a> [application\_secret\_recovery\_window\_in\_days](#input\_application\_secret\_recovery\_window\_in\_days) | Number of days Secrets Manager waits before deleting the application secret | `number` | `7` | no |
+| <a name="input_application_secret_force_overwrite_replica"></a> [application\_secret\_force\_overwrite\_replica](#input\_application\_secret\_force\_overwrite\_replica) | Overwrite a secret with the same name that already exists in a replica region | `bool` | `false` | no |
+| <a name="input_application_secret_replicas"></a> [application\_secret\_replicas](#input\_application\_secret\_replicas) | Regions to replicate the created application secret to, with Secrets Manager replication. kms\_key\_id is the replica's encryption key in that region; null uses the AWS managed aws/secretsmanager key. Requires create\_application\_secret = true | <pre>list(object({<br/>    region     = string<br/>    kms_key_id = optional(string)<br/>  }))</pre> | `[]` | no |
 | <a name="input_application_secret_tags"></a> [application\_secret\_tags](#input\_application\_secret\_tags) | Additional tags applied to the application secret | `map(string)` | `{}` | no |
 | <a name="input_assume_role_principals"></a> [assume\_role\_principals](#input\_assume\_role\_principals) | AWS principal ARNs allowed to assume the role | `list(string)` | `[]` | no |
 | <a name="input_aws_managed_policy_names"></a> [aws\_managed\_policy\_names](#input\_aws\_managed\_policy\_names) | AWS-managed policy names to attach to the role | `list(string)` | `[]` | no |
@@ -387,6 +428,7 @@ This module does not:
 | <a name="output_iam_role_name"></a> [iam\_role\_name](#output\_iam\_role\_name) | Name of the Invokr IAM/IRSA role |
 | <a name="output_kms_aliases"></a> [kms\_aliases](#output\_kms\_aliases) | Aliases created by this module; empty for an existing key |
 | <a name="output_kms_key_arn"></a> [kms\_key\_arn](#output\_kms\_key\_arn) | ARN of the created or existing KMS key |
+| <a name="output_application_secret_replica_regions"></a> [application\_secret\_replica\_regions](#output\_application\_secret\_replica\_regions) | Regions the created application secret is replicated to |
 | <a name="output_kms_key_enabled"></a> [kms\_key\_enabled](#output\_kms\_key\_enabled) | Whether a created or existing KMS key is configured |
 | <a name="output_kms_key_id"></a> [kms\_key\_id](#output\_kms\_key\_id) | ID of the created or existing KMS key |
 | <a name="output_region"></a> [region](#output\_region) | AWS region where resources are managed |

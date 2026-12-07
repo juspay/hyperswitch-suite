@@ -83,6 +83,11 @@ output "application_secret_name" {
   )
 }
 
+output "application_secret_replica_regions" {
+  description = "Regions the created application secret is replicated to"
+  value       = var.create_application_secret ? [for replica in aws_secretsmanager_secret.application[0].replica : replica.region] : []
+}
+
 output "kms_key_enabled" {
   description = "Whether a created or existing KMS key is configured"
   value       = local.kms_enabled

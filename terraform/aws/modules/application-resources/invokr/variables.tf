@@ -267,6 +267,26 @@ variable "application_secret_recovery_window_in_days" {
   }
 }
 
+variable "application_secret_replicas" {
+  description = "Regions to replicate the created application secret to, with Secrets Manager replication. kms_key_id is the replica's encryption key in that region; null uses the AWS managed aws/secretsmanager key. Requires create_application_secret = true"
+  type = list(object({
+    region     = string
+    kms_key_id = optional(string)
+  }))
+  default = []
+
+  validation {
+    condition     = length(distinct([for replica in var.application_secret_replicas : replica.region])) == length(var.application_secret_replicas)
+    error_message = "Each application_secret_replicas region may appear only once."
+  }
+}
+
+variable "application_secret_force_overwrite_replica" {
+  description = "Overwrite a secret with the same name that already exists in a replica region"
+  type        = bool
+  default     = false
+}
+
 variable "application_secret_tags" {
   description = "Additional tags applied to the application secret"
   type        = map(string)

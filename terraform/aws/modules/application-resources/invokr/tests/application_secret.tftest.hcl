@@ -82,3 +82,53 @@ run "missing_role_rejected" {
   }
   expect_failures = [terraform_data.application_secret_read_validation]
 }
+
+run "created_secret_with_replica" {
+  command = plan
+  variables {
+    create_application_secret      = true
+    application_secret_name        = "sandbox/invokr"
+    application_secret_replicas    = [{ region = "ap-south-1" }]
+    enable_application_secret_read = true
+  }
+  assert {
+    condition     = length(aws_secretsmanager_secret.application[0].replica) == 1
+    error_message = "one replica expected"
+  }
+  assert {
+    condition     = one(aws_secretsmanager_secret.application[0].replica).region == "ap-south-1"
+    error_message = "replica region mismatch"
+  }
+}
+
+run "replica_without_created_secret_rejected" {
+  command = plan
+  variables {
+    application_secret_name     = "sandbox/invokr"
+    application_secret_replicas = [{ region = "ap-south-1" }]
+  }
+  expect_failures = [terraform_data.application_secret_validation]
+}
+
+run "replica_in_own_region_rejected" {
+  command = plan
+  variables {
+    create_application_secret   = true
+    application_secret_name     = "sandbox/invokr"
+    application_secret_replicas = [{ region = "ap-south-2" }]
+  }
+  expect_failures = [terraform_data.application_secret_validation]
+}
+
+run "duplicate_replica_regions_rejected" {
+  command = plan
+  variables {
+    create_application_secret = true
+    application_secret_name   = "sandbox/invokr"
+    application_secret_replicas = [
+      { region = "ap-south-1" },
+      { region = "ap-south-1" },
+    ]
+  }
+  expect_failures = [var.application_secret_replicas]
+}

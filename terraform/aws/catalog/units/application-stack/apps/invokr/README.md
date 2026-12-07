@@ -1,24 +1,20 @@
 # Invokr unit
 
-Reusable AWS application-resources unit, pinned to module `invokr-v0.1.2`.
-Proposed unit release tag: `aws/unit/invokr-v0.1.2-v1` (not created here). Unit
-tags are the pinned module version followed by `-v<n>`, where `n` increases with
-each unit-only release.
+Reusable AWS application-resources unit, pinned to module `invokr-v0.1.1`.
+Proposed unit release tag: `aws/unit/invokr-v0.1.1` (not created here).
 Publish the module tag before consuming this unit; then publish the unit tag.
 After merge and tagging, a consuming hyperswitch-infra sandbox catalog stack can use:
 
 ```hcl
-source = "git::https://github.com/juspay/hyperswitch-suite.git//terraform/aws/catalog/units/application-stack/apps/invokr?ref=aws/unit/invokr-v0.1.2-v1"
+source = "git::https://github.com/juspay/hyperswitch-suite.git//terraform/aws/catalog/units/application-stack/apps/invokr?ref=aws/unit/invokr-v0.1.1"
 ```
 
 ## Prerequisites
 
 - Terragrunt with Stacks `values` support (suite CI uses 1.1.1), Terraform
   >= 1.5.0, and AWS provider >= 6.31, as required by the pinned module.
-- A root configuration exposing `locals.region`, `locals.environment.full`,
+- A parent `root.hcl` exposing `locals.region`, `locals.environment.full`,
   and `locals.project_name`, and configuring the AWS provider and state backend.
-  The unit includes `_commons/root.hcl` from a parent folder when the stack
-  generates one, and otherwise a parent `root.hcl`.
 - Applied EKS dependency exporting `cluster_name` and `oidc_provider_arn`.
   Dependency paths are relative to the generated unit directory.
 - Helm/Kubernetes deployment managed separately: annotate the configured service
@@ -35,14 +31,10 @@ source = "git::https://github.com/juspay/hyperswitch-suite.git//terraform/aws/ca
 | `kubernetes_namespace`, `service_account_name` | Both `invokr`; no environment-specific subjects |
 | `role_name` | Module-generated environment/project/application role name |
 | `kms` | Released module's KMS object; dedicated key, rotation enabled, single-region by default |
-| `is_passive` | `false`; when `true` the unit creates a replica of the primary region's multi-region key instead of an independent key |
-| `primary_region` | Required when `is_passive = true`; used to locate the primary region's Invokr unit |
-| `primary_invokr_config_path` | `../../../../<primary_region>/application-stack/apps/invokr` |
 | `kms.key_arn` | Existing key ARN; disables key creation automatically unless `kms.create` is explicitly set |
 | `create_application_secret` | `false`; opt in to an empty Secrets Manager container |
 | `existing_application_secret_arn` | `null`; references an existing container, mutually exclusive with creation |
-| `application_secret_name` | `<environment>/<project>/invokr`; the container to create, or the externally managed secret to grant read access to |
-| `enable_application_secret_read` | `false`; opt in to `GetSecretValue` / `DescribeSecret` for the role on the created, existing, or named secret |
+| `application_secret_name` | `<environment>/<project>/invokr` when creating a container |
 | `application_secret_description`, `application_secret_kms_key_id` | `null`; module description and effective KMS key |
 | `application_secret_recovery_window_in_days` | `7` |
 | `application_secret_tags`, `tags` | `{}`; additional secret tags / overrides to suite Project, Environment, ManagedBy, Region tags |
@@ -52,21 +44,15 @@ source = "git::https://github.com/juspay/hyperswitch-suite.git//terraform/aws/ca
 
 The unit always creates the application IRSA role and enables the module's
 `kms:Decrypt` / `kms:DescribeKey` policy, scoped to the effective key ARN.
-It attaches no additional IAM policies or AWS trust principals. Secrets Manager
-access is off by default; `enable_application_secret_read = true` adds read
-access to the single application secret, for a delivery tool that authenticates
-with the Invokr service account. With an existing key, its owner must ensure the key
+It attaches no additional IAM policies or AWS trust principals and grants no
+Secrets Manager access. With an existing key, its owner must ensure the key
 policy permits the generated role to decrypt. `kms.create = false` without an
 existing key is invalid for this unit's KMS-enabled application role.
 
 Secrets Manager is optional: creating a container does not create a secret
 version or populate values. An external delivery process encrypts bootstrap
 values with the effective KMS key and populates/copies them to Kubernetes;
-External Secrets Operator needs its own separate permissions unless it uses the
-Invokr service account with `enable_application_secret_read`. A secret that is
-created outside Terraform (for example with Secrets Manager replication, which
-this unit does not configure) is granted by name through
-`application_secret_name` and does not have to exist at plan time. No plaintext or
+External Secrets Operator needs its own separate permissions. No plaintext or
 ciphertext secret values belong in unit values or Terraform state.
 
 ## Opt-In Database
@@ -126,28 +112,31 @@ Configure pg_cron on the shared cluster through its owning database unit, not
 through Invokr's optional dedicated database. Verify parameters and recovery in
 every region before testing promotion.
 
-KMS ownership is independent of the current Aurora writer. A stack that renders
-this unit into several regions passes the same values everywhere, plus its own
-`is_passive` and `primary_region`:
+KMS ownership is independent of the current Aurora writer. The consuming stack
+must explicitly resolve the primary key ARN (for example, through a Terragrunt
+dependency) before supplying the replica settings. No region names, primary-unit
+paths, or `is_passive` behavior are inferred here.
+
+Primary-region values:
 
 ```hcl
 create_database = false
-is_passive      = try(values.is_passive, false)
-primary_region  = values.primary_region
 kms = {
+  create       = true
   multi_region = true
 }
 ```
 
-In the primary region (`is_passive = false`) the unit creates the multi-region
-key. `multi_region` must be set when that key is first created; changing it
-later replaces the key. In a passive region the unit enables a dependency on the
-primary region's Invokr unit and creates a replica of its `kms_key_arn`. The
-dependency and the replica are skipped when `kms.key_arn` supplies an existing
-key or `kms.create = false`.
+Replica-region values:
 
-To resolve the primary key some other way, leave `is_passive` unset and supply
-`kms.create_replica` and `kms.primary_key_arn` directly.
+```hcl
+create_database = false
+kms = {
+  create          = true
+  create_replica  = true
+  primary_key_arn = "<ARN of the multi-region primary key>"
+}
+```
 
 Apply the primary key before its replica. Each regional deployment uses its
 local key and IRSA role and sets `AWS_REGION` explicitly. Keep the same Invokr
@@ -160,9 +149,8 @@ differ; deliver and test the appropriate ciphertext for each region.
 The database object exposes explicit global/replication settings; these require
 caller design and are not an automatic passive-region deployment path.
 
-All dependencies use shallow mock/state merging. The mocks let `validate` and
-`plan` run before a dependency is applied; an apply requires real dependency
-outputs, and a replica key cannot be created from the mock primary key ARN.
+Both dependencies use shallow mock/state merging and allow mocks only for
+`validate` and `plan`, never `apply`. An apply requires real dependency outputs.
 
 Run `terragrunt hcl format --check --diff --file terragrunt.hcl` for formatting
 and HCL syntax. This does not evaluate Stacks values, resolve dependencies, or

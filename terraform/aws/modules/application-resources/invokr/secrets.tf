@@ -10,6 +10,18 @@ resource "aws_secretsmanager_secret" "application" {
   )
   recovery_window_in_days = var.application_secret_recovery_window_in_days
 
+  # Each replica keeps the secret's name and suffix in its own region.
+  force_overwrite_replica_secret = var.application_secret_force_overwrite_replica
+
+  dynamic "replica" {
+    for_each = var.application_secret_replicas
+
+    content {
+      region     = replica.value.region
+      kms_key_id = replica.value.kms_key_id
+    }
+  }
+
   tags = merge(local.common_tags, var.application_secret_tags)
 
   depends_on = [terraform_data.application_secret_validation]
