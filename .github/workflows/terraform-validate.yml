@@ -2,7 +2,6 @@ name: Terraform Validate
 
 permissions:
   contents: read
-  pull-requests: write
 
 on:
   pull_request:
@@ -32,16 +31,19 @@ jobs:
       has-changes: ${{ steps.changed.outputs.has_changes }}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       - name: Get changed terraform files
         id: changed
+        env:
+          BASE_REF: ${{ github.base_ref }}
         run: |
-          git fetch origin ${{ github.base_ref }}
+          git fetch origin "${BASE_REF}"
           
-          CHANGED_FILES=$(git diff --name-only origin/${{ github.base_ref }}...HEAD -- 'terraform/**/*.tf' 'terraform/**/*.tfvars' | grep -v '.terraform' || true)
+          CHANGED_FILES=$(git diff --name-only "origin/${BASE_REF}...HEAD" -- 'terraform/**/*.tf' 'terraform/**/*.tfvars' | grep -v '.terraform' || true)
           
           if [ -z "$CHANGED_FILES" ]; then
             echo "has_changes=false" >> $GITHUB_OUTPUT
@@ -72,20 +74,24 @@ jobs:
     if: needs.detect-changes.outputs.has-changes == 'true'
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
 
       - name: Setup Terraform
-        uses: hashicorp/setup-terraform@v3
+        uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd # v3
         with:
           terraform_version: "~1.5"
 
       - name: Check formatting on changed files
         id: fmt
+        env:
+          CHANGED_FILES_JSON: ${{ needs.detect-changes.outputs.terraform-files }}
         run: |
           EXIT_CODE=0
           FAILED_FILES=""
           
-          FILES='${{ needs.detect-changes.outputs.terraform-files }}'
+          FILES="$CHANGED_FILES_JSON"
           
           for file in $(echo "$FILES" | jq -r '.[]'); do
             if [ ! -f "$file" ]; then
@@ -119,10 +125,12 @@ jobs:
     if: needs.detect-changes.outputs.has-changes == 'true'
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
 
       - name: Setup TFLint
-        uses: terraform-linters/setup-tflint@v4
+        uses: terraform-linters/setup-tflint@90f302c255ef959cbfb4bd10581afecdb7ece3e6 # v4
         with:
           tflint_version: latest
 
@@ -131,12 +139,14 @@ jobs:
 
       - name: Run TFLint on changed directories
         id: lint
+        env:
+          CHANGED_DIRS_JSON: ${{ needs.detect-changes.outputs.terraform-dirs }}
         run: |
           EXIT_CODE=0
           PASSED_DIRS=""
           FAILED_DIRS=""
           
-          DIRS='${{ needs.detect-changes.outputs.terraform-dirs }}'
+          DIRS="$CHANGED_DIRS_JSON"
           
           for dir in $(echo "$DIRS" | jq -r '.[]'); do
             if [ -z "$dir" ] || [ ! -d "$dir" ]; then
@@ -192,10 +202,12 @@ jobs:
     if: needs.detect-changes.outputs.has-changes == 'true' && needs.terraform-fmt.result == 'success'
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
 
       - name: Setup Terraform
-        uses: hashicorp/setup-terraform@v3
+        uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd # v3
         with:
           terraform_version: "~1.5"
 
@@ -212,12 +224,14 @@ jobs:
 
       - name: Validate changed directories
         id: validate
+        env:
+          CHANGED_DIRS_JSON: ${{ needs.detect-changes.outputs.terraform-dirs }}
         run: |
           EXIT_CODE=0
           PASSED_DIRS=""
           FAILED_DIRS=""
           
-          DIRS='${{ needs.detect-changes.outputs.terraform-dirs }}'
+          DIRS="$CHANGED_DIRS_JSON"
           
           for dir in $(echo "$DIRS" | jq -r '.[]'); do
             if [ -z "$dir" ] || [ ! -d "$dir" ]; then
@@ -295,11 +309,16 @@ jobs:
     if: always()
     steps:
       - name: Generate summary
+        env:
+          DETECTED_CHANGES: ${{ needs.detect-changes.outputs.has-changes }}
+          JOB_TERRAFORM_FMT_RESULT: ${{ needs.terraform-fmt.result }}
+          JOB_TFLINT_RESULT: ${{ needs.tflint.result }}
+          JOB_TERRAFORM_VALIDATE_RESULT: ${{ needs.terraform-validate.result }}
         run: |
           echo "## Terraform CI Results" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           
-          HAS_CHANGES='${{ needs.detect-changes.outputs.has-changes }}'
+          HAS_CHANGES="$DETECTED_CHANGES"
           
           if [ "$HAS_CHANGES" != "true" ]; then
             echo "No terraform files changed in this PR." >> $GITHUB_STEP_SUMMARY
@@ -309,9 +328,9 @@ jobs:
           echo "| Check | Status |" >> $GITHUB_STEP_SUMMARY
           echo "|-------|--------|" >> $GITHUB_STEP_SUMMARY
           
-          FMT_RESULT="${{ needs.terraform-fmt.result }}"
-          TFLINT_RESULT="${{ needs.tflint.result }}"
-          VALIDATE_RESULT="${{ needs.terraform-validate.result }}"
+          FMT_RESULT="${JOB_TERRAFORM_FMT_RESULT}"
+          TFLINT_RESULT="${JOB_TFLINT_RESULT}"
+          VALIDATE_RESULT="${JOB_TERRAFORM_VALIDATE_RESULT}"
           
           if [ "$FMT_RESULT" == "success" ]; then
             echo "| Format Check | PASSED |" >> $GITHUB_STEP_SUMMARY
@@ -338,17 +357,22 @@ jobs:
           fi
 
       - name: Check required results
+        env:
+          DETECTED_CHANGES: ${{ needs.detect-changes.outputs.has-changes }}
+          JOB_TERRAFORM_FMT_RESULT: ${{ needs.terraform-fmt.result }}
+          JOB_TFLINT_RESULT: ${{ needs.tflint.result }}
+          JOB_TERRAFORM_VALIDATE_RESULT: ${{ needs.terraform-validate.result }}
         run: |
-          HAS_CHANGES='${{ needs.detect-changes.outputs.has-changes }}'
+          HAS_CHANGES="$DETECTED_CHANGES"
           
           if [ "$HAS_CHANGES" != "true" ]; then
             echo "No terraform changes to check"
             exit 0
           fi
           
-          FMT_RESULT="${{ needs.terraform-fmt.result }}"
-          TFLINT_RESULT="${{ needs.tflint.result }}"
-          VALIDATE_RESULT="${{ needs.terraform-validate.result }}"
+          FMT_RESULT="${JOB_TERRAFORM_FMT_RESULT}"
+          TFLINT_RESULT="${JOB_TFLINT_RESULT}"
+          VALIDATE_RESULT="${JOB_TERRAFORM_VALIDATE_RESULT}"
           
           FAILED="false"
           

@@ -27,9 +27,6 @@ on:
       - 'scripts/ci/check-gcp-pins.sh'
       - '.github/workflows/terragrunt-validate-gcp.yml'
 
-permissions:
-  contents: read
-
 env:
   TG_VERSION: 1.1.1
 
@@ -39,7 +36,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
       - name: Install terragrunt
         run: |
@@ -59,8 +58,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
+          persist-credentials: false
           fetch-depth: 0
           fetch-tags: true
 
