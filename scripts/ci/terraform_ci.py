@@ -118,13 +118,43 @@ def check_pins(directory, resolved=False):
     return pins
 
 
+def missing_lock_dirs():
+    tracked = set(run("git", "ls-files", "-z", "--", str(AWS), capture_output=True).stdout.split(b"\0"))
+    return [directory for directory in module_dirs(AWS)
+            if not (directory / ".terraform.lock.hcl").exists()
+            or os.fsencode(directory / ".terraform.lock.hcl") not in tracked]
+
+
+def check_locks(tracked=False):
+    errors = []
+    for directory in module_dirs(AWS):
+        lock = directory / ".terraform.lock.hcl"
+        if not lock.is_file():
+            errors.append(f"{lock}: missing provider lock file")
+            continue
+        with lock.open() as stream:
+            entries = hcl2.load(stream, serialization_options=HCL_OPTIONS).get("provider", [])
+        selected = {source: attrs for entry in entries for source, attrs in entry.items()}
+        for source, version in check_pins(directory).items():
+            if source not in selected or selected[source].get("version") != version:
+                errors.append(f"{lock}: selection for {source} does not match exact pin {version}")
+        for source, attrs in selected.items():
+            if not attrs.get("hashes"):
+                errors.append(f"{lock}: no package checksums for {source}")
+    if tracked:
+        errors.extend(f"{directory}/.terraform.lock.hcl: not tracked by Git" for directory in missing_lock_dirs())
+    if errors:
+        raise ValueError("\n".join(errors))
+    print("All AWS modules have matching provider lock files" + (" tracked by Git." if tracked else "."))
+
+
 def changes(base, head):
     paths = run("git", "diff", "--name-only", "-z", f"{base}...{head}", capture_output=True).stdout
     changed = [Path(os.fsdecode(p)) for p in paths.split(b"\0") if p]
     refresh_all = any(str(p).startswith("scripts/ci/terraform") or
                       str(p).startswith(".github/workflows/terraform-") or
                       p.name == ".terraform-docs.yml" for p in changed)
-    dirs = set(module_dirs(AWS)) if refresh_all else set()
+    dirs = set(module_dirs(AWS)) if refresh_all else set(missing_lock_dirs())
     for path in changed:
         if path.parts[0] == "terraform" and path.parent.is_dir() and tf_files(path.parent):
             dirs.add(path.parent)
@@ -190,6 +220,7 @@ def stage(selection, destination):
     candidates = {Path(d) / ".terraform.lock.hcl" for d in selection["directories"] if Path(d).is_relative_to(AWS)}
     candidates.update(AWS.rglob("README.md"))
     destination.mkdir(parents=True, exist_ok=True)
+    changed = False
     for path in sorted(candidates):
         if not path.is_file() or {".terraform", ".terragrunt-cache"}.intersection(path.parts):
             continue
@@ -201,12 +232,17 @@ def stage(selection, destination):
         target = destination / path
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(path, target)
+        changed = True
+    if os.environ.get("GITHUB_OUTPUT"):
+        with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+            output.write(f"changed={str(changed).lower()}\n")
     (destination / "manifest.json").write_text(json.dumps({"head": run("git", "rev-parse", "HEAD", capture_output=True, text=True).stdout.strip()}))
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("changes", "check", "validate", "stage"))
+    parser.add_argument("command", choices=("changes", "check", "locks", "validate", "stage"))
+    parser.add_argument("--tracked", action="store_true", help="Require lock files to be tracked by Git")
     parser.add_argument("--base")
     parser.add_argument("--head", default="HEAD")
     parser.add_argument("--selection", type=Path, default=Path("/tmp/terraform-selection.json"))
@@ -228,6 +264,8 @@ def main():
             if errors:
                 raise ValueError("\n".join(errors))
             print(f"All provider requirements in {len(dirs)} AWS modules are exactly pinned.")
+        elif args.command == "locks":
+            check_locks(tracked=args.tracked)
         elif args.command == "validate":
             validate(json.loads(args.selection.read_text()))
         else:

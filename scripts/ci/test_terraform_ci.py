@@ -94,7 +94,7 @@ provider "registry.terraform.io/hashicorp/tls" {
         lock = self.module / '.terraform.lock.hcl'
         lock.write_text('# changed')
         relative = Path('terraform/aws/modules/example')
-        with patch.object(ci, 'run') as run, patch.object(Path, 'is_dir', return_value=True), patch.object(Path, 'is_file', return_value=True), patch.object(ci, 'tf_files', return_value=[relative / 'main.tf']):
+        with patch.object(ci, 'missing_lock_dirs', return_value=[]), patch.object(ci, 'run') as run, patch.object(Path, 'is_dir', return_value=True), patch.object(Path, 'is_file', return_value=True), patch.object(ci, 'tf_files', return_value=[relative / 'main.tf']):
             run.return_value.stdout = b'terraform/aws/modules/example/.terraform.lock.hcl\0'
             selection = ci.changes('base', 'head')
         self.assertEqual(selection['directories'], [str(relative)])
@@ -106,6 +106,37 @@ provider "registry.terraform.io/hashicorp/tls" {
             selection = ci.changes('base', 'head')
         dirs.assert_called_once_with(ci.AWS)
         self.assertEqual(selection['directories'], [str(ci.AWS / 'example')])
+
+    def test_lock_coverage_rejects_missing_file(self):
+        self.write('terraform { required_providers { aws = { version = "= 6.75.0" } } }')
+        with patch.object(ci, 'module_dirs', return_value=[self.module]):
+            with self.assertRaisesRegex(ValueError, 'missing provider lock file'):
+                ci.check_locks()
+
+    def test_lock_coverage_checks_version_and_hashes(self):
+        self.write('terraform { required_providers { aws = { version = "= 6.75.0" } } }')
+        lock = self.module / '.terraform.lock.hcl'
+        for version, hashes, valid in [('6.70.0', '["h1:test"]', False), ('6.75.0', '[]', False), ('6.75.0', '["h1:test"]', True)]:
+            lock.write_text('provider "registry.terraform.io/hashicorp/aws" { version = "'+version+'"\n hashes = '+hashes+'\n}')
+            with patch.object(ci, 'module_dirs', return_value=[self.module]):
+                if valid:
+                    ci.check_locks()
+                else:
+                    with self.assertRaises(ValueError):
+                        ci.check_locks()
+
+    def test_lock_coverage_rejects_untracked_file(self):
+        self.write('terraform {}')
+        (self.module / '.terraform.lock.hcl').write_text('# lock')
+        with patch.object(ci, 'module_dirs', return_value=[self.module]), patch.object(ci, 'missing_lock_dirs', return_value=[self.module]):
+            with self.assertRaisesRegex(ValueError, 'not tracked by Git'):
+                ci.check_locks(tracked=True)
+
+    def test_missing_lock_selects_unchanged_module_for_generation(self):
+        with patch.object(ci, 'run') as run, patch.object(ci, 'missing_lock_dirs', return_value=[ci.AWS / 'missing']):
+            run.return_value.stdout = b'README.md\0'
+            selection = ci.changes('base', 'head')
+        self.assertEqual(selection['directories'], [str(ci.AWS / 'missing')])
 
     def test_validation_does_not_use_upgrade_or_cloud_operations(self):
         self.write('terraform { required_providers { aws = { version = "= 6.75.0" } } }')

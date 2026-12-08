@@ -30,7 +30,7 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
           python - <<'PYCODE'
-          import fnmatch, os, subprocess
+          import fnmatch, os, pathlib, subprocess
           patterns = (
               'terraform/*.tf', 'terraform/*.tf.json',
               'terraform/*.tfvars', 'terraform/*.tfvars.json',
@@ -43,6 +43,13 @@ jobs:
               'git', 'diff', '--name-only', '-z', f"{os.environ['BASE_SHA']}...HEAD",
           ]).decode().split('\0')
           relevant = any(fnmatch.fnmatchcase(path, pattern) for path in changed for pattern in patterns)
+          # A required check must also catch pre-existing coverage gaps on unrelated PRs.
+          tracked = set(subprocess.check_output(['git', 'ls-files', '-z', '--', 'terraform/aws/modules']).decode().split('\0'))
+          modules = {str(pathlib.PurePosixPath(path).parent) for path in tracked if path.endswith(('.tf', '.tf.json'))}
+          missing = sorted(module for module in modules if module + '/.terraform.lock.hcl' not in tracked)
+          relevant = relevant or bool(missing)
+          for module in missing:
+              print(f'Missing committed lock file: {module}/.terraform.lock.hcl')
           with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
               output.write(f"relevant={str(relevant).lower()}\n")
           PYCODE
@@ -52,6 +59,8 @@ jobs:
     if: needs.detect-changes.outputs.relevant == 'true'
     name: Pins, Format, TFLint, Validate and Generate
     runs-on: ubuntu-latest
+    outputs:
+      generated-changes: ${{ steps.generated.outputs.changed }}
     timeout-minutes: 60
     env:
       TF_IN_AUTOMATION: 'true'
@@ -111,7 +120,11 @@ jobs:
           config-file: terraform/aws/modules/.terraform-docs.yml
           git-push: 'false'
 
+      - name: Verify every AWS module has a matching lock file
+        run: python scripts/ci/terraform_ci.py locks
+
       - name: Collect changed READMEs and lock files
+        id: generated
         run: python scripts/ci/terraform_ci.py stage --output /tmp/terraform-generated
 
       - name: Upload generated files (also available for fork PRs)
@@ -175,6 +188,15 @@ jobs:
               shutil.copyfile(source, target)
           PY
           git -c core.hooksPath=/dev/null add -- terraform/
+          # Every tracked module must have its lock staged before the bot can succeed.
+          python - <<'PY'
+          import pathlib, subprocess
+          tracked = set(subprocess.check_output(['git', 'ls-files', '-z', '--', 'terraform/aws/modules']).decode().split('\0'))
+          modules = {str(pathlib.PurePosixPath(path).parent) for path in tracked if path.endswith(('.tf', '.tf.json'))}
+          missing = sorted(module for module in modules if module + '/.terraform.lock.hcl' not in tracked)
+          if missing:
+              raise SystemExit('Missing tracked module lock files: ' + ', '.join(missing))
+          PY
           # Refuse anything except the two generated file types, including deleted files.
           git diff --cached --name-only -z | python -c 'import sys; paths=sys.stdin.buffer.read().split(b"\0"); assert all(p.endswith((b"/README.md", b"/.terraform.lock.hcl")) for p in paths if p)'
 
@@ -211,6 +233,7 @@ jobs:
           RELEVANT: ${{ needs.detect-changes.outputs.relevant }}
           CHECKS: ${{ needs.terraform-checks.result }}
           GENERATED: ${{ needs.commit-generated.result }}
+          GENERATED_CHANGES: ${{ needs.terraform-checks.outputs.generated-changes }}
           SAME_REPO: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
         run: |
           test "$DETECTION" = success
@@ -224,5 +247,8 @@ jobs:
           if [ "$SAME_REPO" = true ]; then
             test "$GENERATED" = success
           else
-            echo 'Fork PR: download terraform-generated and commit the files on the source branch.' >> "$GITHUB_STEP_SUMMARY"
+            if [ "$GENERATED_CHANGES" != false ]; then
+              echo '::error::Download terraform-generated and commit the generated locks and READMEs on the fork branch.'
+              exit 1
+            fi
           fi
