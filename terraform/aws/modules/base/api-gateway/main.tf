@@ -28,15 +28,28 @@ resource "aws_api_gateway_rest_api" "this" {
     vpc_endpoint_ids = var.endpoint_type == "PRIVATE" ? var.vpc_endpoint_ids : null
   }
 
-  # Resource policy for PRIVATE API Gateway
-  policy = var.endpoint_type == "PRIVATE" ? jsonencode({
+  tags = merge(
+    var.tags,
+    {
+      Name = var.name
+    }
+  )
+}
+
+# Manage the policy separately so it can reference the API's full execution ARN.
+# API Gateway expands shorthand resources on save, causing perpetual diffs.
+resource "aws_api_gateway_rest_api_policy" "this" {
+  count = var.endpoint_type == "PRIVATE" ? 1 : 0
+
+  rest_api_id = aws_api_gateway_rest_api.this.id
+  policy = jsonencode({
     Version = "2012-10-17"
     Statement = [
       {
         Effect    = "Deny"
         Principal = "*"
         Action    = "execute-api:Invoke"
-        Resource  = "execute-api:/*"
+        Resource  = "${aws_api_gateway_rest_api.this.execution_arn}/*"
         Condition = {
           StringNotEquals = {
             "aws:sourceVpce" = var.vpc_endpoint_ids[0]
@@ -47,17 +60,10 @@ resource "aws_api_gateway_rest_api" "this" {
         Effect    = "Allow"
         Principal = "*"
         Action    = "execute-api:Invoke"
-        Resource  = "execute-api:/*"
+        Resource  = "${aws_api_gateway_rest_api.this.execution_arn}/*"
       }
     ]
-  }) : null
-
-  tags = merge(
-    var.tags,
-    {
-      Name = var.name
-    }
-  )
+  })
 }
 
 # ============================================================================
@@ -159,20 +165,9 @@ resource "aws_lambda_permission" "api_gateway" {
 resource "aws_api_gateway_deployment" "this" {
   rest_api_id = aws_api_gateway_rest_api.this.id
 
-  # Redeploy whenever anything that affects the deployed stage changes.
-  # The resource policy and endpoint config MUST be included: a REST API
-  # resource-policy change only takes effect after a new deployment, so
-  # hashing resource IDs alone silently misses VPCE/policy repoints.
-  # We hash the input config (not the AWS-assigned resource IDs) so that
-  # in-place edits — method authorization/api_key, integration Lambda URI —
-  # also force a redeploy rather than silently serving stale config.
   triggers = {
     redeployment = sha1(jsonencode([
-      aws_api_gateway_rest_api.this.policy,
-      var.vpc_endpoint_ids,
-      var.resources,
-      var.methods,
-      var.lambda_integrations,
+      for r in aws_api_gateway_resource.this : r.id
     ]))
   }
 
@@ -182,7 +177,8 @@ resource "aws_api_gateway_deployment" "this" {
 
   depends_on = [
     aws_api_gateway_integration.lambda,
-    aws_api_gateway_integration_response.this
+    aws_api_gateway_integration_response.this,
+    aws_api_gateway_rest_api_policy.this
   ]
 }
 
@@ -201,7 +197,7 @@ resource "aws_api_gateway_stage" "this" {
     for_each = var.access_log_destination_arn != null ? [1] : []
     content {
       destination_arn = var.access_log_destination_arn
-      format          = var.access_log_format != null ? var.access_log_format : jsonencode({
+      format = var.access_log_format != null ? var.access_log_format : jsonencode({
         requestId      = "$context.requestId"
         ip             = "$context.identity.sourceIp"
         requestTime    = "$context.requestTime"
