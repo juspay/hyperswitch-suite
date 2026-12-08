@@ -176,8 +176,8 @@ See `outputs.tf` for the emitted experiment template IDs and alarm ARN.
 
 | Name | Version |
 |------|---------|
-| <a name="provider_aws"></a> [aws](#provider\_aws) | = 6.75.0 |
-| <a name="provider_awscc"></a> [awscc](#provider\_awscc) | = 1.111.0 |
+| <a name="provider_aws"></a> [aws](#provider\_aws) | 6.75.0 |
+| <a name="provider_awscc"></a> [awscc](#provider\_awscc) | 1.111.0 |
 
 ## Modules
 

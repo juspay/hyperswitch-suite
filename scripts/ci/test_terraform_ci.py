@@ -94,7 +94,7 @@ provider "registry.terraform.io/hashicorp/tls" {
         lock = self.module / '.terraform.lock.hcl'
         lock.write_text('# changed')
         relative = Path('terraform/aws/modules/example')
-        with patch.object(ci, 'run') as run, patch.object(Path, 'is_dir', return_value=True), patch.object(Path, 'is_file', return_value=True), patch.object(ci, 'tf_files', return_value=[relative / 'main.tf']):
+        with patch.object(ci, 'missing_lock_dirs', return_value=[]), patch.object(ci, 'run') as run, patch.object(Path, 'is_dir', return_value=True), patch.object(Path, 'is_file', return_value=True), patch.object(ci, 'tf_files', return_value=[relative / 'main.tf']):
             run.return_value.stdout = b'terraform/aws/modules/example/.terraform.lock.hcl\0'
             selection = ci.changes('base', 'head')
         self.assertEqual(selection['directories'], [str(relative)])
@@ -107,15 +107,83 @@ provider "registry.terraform.io/hashicorp/tls" {
         dirs.assert_called_once_with(ci.AWS)
         self.assertEqual(selection['directories'], [str(ci.AWS / 'example')])
 
+    def test_lock_coverage_rejects_missing_file(self):
+        self.write('terraform { required_providers { aws = { version = "= 6.75.0" } } }')
+        with patch.object(ci, 'module_dirs', return_value=[self.module]):
+            with self.assertRaisesRegex(ValueError, 'missing provider lock file'):
+                ci.check_locks()
+
+    def test_lock_coverage_checks_version_and_hashes(self):
+        self.write('terraform { required_providers { aws = { version = "= 6.75.0" } } }')
+        lock = self.module / '.terraform.lock.hcl'
+        for version, hashes, valid in [('6.70.0', '["h1:test"]', False), ('6.75.0', '[]', False), ('6.75.0', '["h1:test"]', True)]:
+            lock.write_text('provider "registry.terraform.io/hashicorp/aws" { version = "'+version+'"\n hashes = '+hashes+'\n}')
+            with patch.object(ci, 'module_dirs', return_value=[self.module]):
+                if valid:
+                    ci.check_locks()
+                else:
+                    with self.assertRaises(ValueError):
+                        ci.check_locks()
+
+    def test_lock_coverage_rejects_untracked_file(self):
+        self.write('terraform {}')
+        (self.module / '.terraform.lock.hcl').write_text('# lock')
+        with patch.object(ci, 'module_dirs', return_value=[self.module]), patch.object(ci, 'missing_lock_dirs', return_value=[self.module]):
+            with self.assertRaisesRegex(ValueError, 'not tracked by Git'):
+                ci.check_locks(tracked=True)
+
+    def test_missing_lock_selects_unchanged_module_for_generation(self):
+        with patch.object(ci, 'run') as run, patch.object(ci, 'missing_lock_dirs', return_value=[ci.AWS / 'missing']):
+            run.return_value.stdout = b'README.md\0'
+            selection = ci.changes('base', 'head')
+        self.assertEqual(selection['directories'], [str(ci.AWS / 'missing')])
+
+    def test_documentation_uses_tracked_sources_and_excludes_downloads(self):
+        with patch.object(ci, 'run') as run:
+            run.return_value.stdout = (b'terraform/aws/modules/example/main.tf\0'
+                                       b'terraform/aws/modules/example/variables.tf\0'
+                                       b'terraform/aws/modules/example/.terraform/modules/remote/main.tf\0'
+                                       b'terraform/aws/modules/nested/child/main.tf.json\0')
+            directories = ci.documentation_dirs()
+        self.assertEqual(directories, [Path('terraform/aws/modules/example'), Path('terraform/aws/modules/nested/child')])
+
+    def test_provider_hashes_are_fetched_once_and_shared_without_losing_constraints(self):
+        source = 'registry.terraform.io/hashicorp/aws'
+        first, second = self.module / 'first', self.module / 'second'
+        first.mkdir(); second.mkdir()
+        (first / '.terraform.lock.hcl').write_text('provider "'+source+'" {\n version = "6.75.0"\n constraints = "6.75.0"\n hashes = ["h1:first", "zh:signed"]\n}\n')
+        (second / '.terraform.lock.hcl').write_text('provider "'+source+'" {\n version = "6.75.0"\n constraints = ">= 6.0.0, 6.75.0"\n hashes = ["h1:second"]\n}\n')
+        verified = {}
+        with patch.object(ci, 'run') as run:
+            ci.lock_providers(first, {source: '6.75.0'}, verified)
+            ci.lock_providers(second, {source: '6.75.0'}, verified)
+        run.assert_called_once()
+        self.assertIn('-platform=darwin_arm64', run.call_args.args)
+        self.assertIn(source, run.call_args.args)
+        text = (second / '.terraform.lock.hcl').read_text()
+        self.assertIn('h1:first', text)
+        self.assertIn('h1:second', text)
+        self.assertIn('zh:signed', text)
+        self.assertIn('constraints = ">= 6.0.0, 6.75.0"', text)
+
+    def test_provider_hash_cache_is_separate_for_each_version(self):
+        source = 'registry.terraform.io/hashicorp/aws'
+        verified = {}
+        with patch.object(ci, 'run') as run:
+            for version in ['6.74.0', '6.75.0']:
+                (self.module / '.terraform.lock.hcl').write_text('provider "'+source+'" {\n version = "'+version+'"\n hashes = ["h1:test"]\n}\n')
+                ci.lock_providers(self.module, {source: version}, verified)
+        self.assertEqual(run.call_count, 2)
+
     def test_validation_does_not_use_upgrade_or_cloud_operations(self):
         self.write('terraform { required_providers { aws = { version = "= 6.75.0" } } }')
-        with patch.object(ci, 'run') as run, patch.object(ci, 'AWS', self.module):
+        with patch.object(ci, 'run') as run, patch.object(ci, 'AWS', self.module), patch.object(ci, 'lock_providers') as locking:
             ci.validate({'files': [], 'directories': [str(self.module)]})
         commands = [call.args for call in run.call_args_list]
         self.assertFalse(any('-upgrade' in command for command in commands))
         self.assertFalse(any('plan' in command or 'apply' in command for command in commands))
         self.assertTrue(any('-lockfile=readonly' in command for command in commands))
-        self.assertTrue(any('lock' in command and '-platform=darwin_arm64' in command for command in commands))
+        locking.assert_called_once()
 
 
 if __name__ == '__main__':
