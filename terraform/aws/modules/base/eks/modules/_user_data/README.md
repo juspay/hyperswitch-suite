@@ -17,8 +17,8 @@ See [`tests/user-data/`](https://github.com/terraform-aws-modules/terraform-aws-
 
 | Name | Version |
 |------|---------|
-| <a name="provider_cloudinit"></a> [cloudinit](#provider\_cloudinit) | = 2.4.1 |
-| <a name="provider_null"></a> [null](#provider\_null) | = 3.3.2 |
+| <a name="provider_cloudinit"></a> [cloudinit](#provider\_cloudinit) | 2.4.1 |
+| <a name="provider_null"></a> [null](#provider\_null) | 3.3.2 |
 
 ## Modules
 
