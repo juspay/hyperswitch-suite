@@ -2,7 +2,7 @@
 
 module "oke" {
   source  = "oracle-terraform-modules/oke/oci"
-  version = "~> 5.5"
+  version = "5.5.3"
 
   # The registry module declares `configuration_aliases = [oci.home]` for its
   # home-region IAM writes. Handing it the default provider is safe ONLY
