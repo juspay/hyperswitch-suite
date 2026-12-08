@@ -158,7 +158,7 @@ resource "kubernetes_service_account" "external_secrets" {
 | Name | Version |
 |------|---------|
 | terraform | >= 1.0 |
-| aws | ~> 5.0 |
+| aws | = 6.75.0 |
 
 ## License
 
@@ -170,13 +170,13 @@ See the main project LICENSE file.
 | Name | Version |
 |------|---------|
 | <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.0 |
-| <a name="requirement_aws"></a> [aws](#requirement\_aws) | ~> 5.0 |
+| <a name="requirement_aws"></a> [aws](#requirement\_aws) | = 6.75.0 |
 
 ## Providers
 
 | Name | Version |
 |------|---------|
-| <a name="provider_aws"></a> [aws](#provider\_aws) | ~> 5.0 |
+| <a name="provider_aws"></a> [aws](#provider\_aws) | = 6.75.0 |
 
 ## Modules
 

@@ -22,3 +22,7 @@ output "host_domains_map" {
   value       = var.host_domains
 }
 
+output "ingress_hostname" {
+  description = "Regional Istio ingress DNS hostname for Helm tfstate consumers"
+  value       = var.ingress_hostname
+}

@@ -3,17 +3,17 @@
 
 | Name | Version |
 |------|---------|
-| <a name="requirement_aws"></a> [aws](#requirement\_aws) | ~> 5.0 |
-| <a name="requirement_helm"></a> [helm](#requirement\_helm) | ~> 3.1 |
-| <a name="requirement_kubernetes"></a> [kubernetes](#requirement\_kubernetes) | ~> 3.0 |
+| <a name="requirement_aws"></a> [aws](#requirement\_aws) | = 6.75.0 |
+| <a name="requirement_helm"></a> [helm](#requirement\_helm) | = 3.3.0 |
+| <a name="requirement_kubernetes"></a> [kubernetes](#requirement\_kubernetes) | = 3.2.1 |
 
 ## Providers
 
 | Name | Version |
 |------|---------|
-| <a name="provider_aws"></a> [aws](#provider\_aws) | ~> 5.0 |
-| <a name="provider_helm"></a> [helm](#provider\_helm) | ~> 3.1 |
-| <a name="provider_kubernetes"></a> [kubernetes](#provider\_kubernetes) | ~> 3.0 |
+| <a name="provider_aws"></a> [aws](#provider\_aws) | = 6.75.0 |
+| <a name="provider_helm"></a> [helm](#provider\_helm) | = 3.3.0 |
+| <a name="provider_kubernetes"></a> [kubernetes](#provider\_kubernetes) | = 3.2.1 |
 | <a name="provider_terraform"></a> [terraform](#provider\_terraform) | n/a |
 
 ## Modules

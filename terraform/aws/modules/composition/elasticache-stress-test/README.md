@@ -134,15 +134,15 @@ See `outputs.tf` for the emitted function ARNs/names and ready-made invoke comma
 | Name | Version |
 |------|---------|
 | <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.0 |
-| <a name="requirement_archive"></a> [archive](#requirement\_archive) | >= 2.4 |
-| <a name="requirement_aws"></a> [aws](#requirement\_aws) | >= 5.0 |
+| <a name="requirement_archive"></a> [archive](#requirement\_archive) | = 2.8.1 |
+| <a name="requirement_aws"></a> [aws](#requirement\_aws) | = 6.75.0 |
 
 ## Providers
 
 | Name | Version |
 |------|---------|
-| <a name="provider_archive"></a> [archive](#provider\_archive) | >= 2.4 |
-| <a name="provider_aws"></a> [aws](#provider\_aws) | >= 5.0 |
+| <a name="provider_archive"></a> [archive](#provider\_archive) | = 2.8.1 |
+| <a name="provider_aws"></a> [aws](#provider\_aws) | = 6.75.0 |
 
 ## Modules
 

@@ -95,15 +95,15 @@ module "kro_eks_capability" {
 | Name | Version |
 |------|---------|
 | <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.5.7 |
-| <a name="requirement_aws"></a> [aws](#requirement\_aws) | >= 6.28 |
-| <a name="requirement_time"></a> [time](#requirement\_time) | >= 0.9 |
+| <a name="requirement_aws"></a> [aws](#requirement\_aws) | = 6.75.0 |
+| <a name="requirement_time"></a> [time](#requirement\_time) | = 0.14.2 |
 
 ## Providers
 
 | Name | Version |
 |------|---------|
-| <a name="provider_aws"></a> [aws](#provider\_aws) | >= 6.28 |
-| <a name="provider_time"></a> [time](#provider\_time) | >= 0.9 |
+| <a name="provider_aws"></a> [aws](#provider\_aws) | = 6.75.0 |
+| <a name="provider_time"></a> [time](#provider\_time) | = 0.14.2 |
 
 ## Modules
 

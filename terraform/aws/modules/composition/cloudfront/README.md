@@ -4,16 +4,16 @@
 | Name | Version |
 |------|---------|
 | <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.5.7 |
-| <a name="requirement_aws"></a> [aws](#requirement\_aws) | >= 6.20 |
-| <a name="requirement_random"></a> [random](#requirement\_random) | >= 3.5 |
-| <a name="requirement_tls"></a> [tls](#requirement\_tls) | >= 4.0 |
+| <a name="requirement_aws"></a> [aws](#requirement\_aws) | = 6.75.0 |
+| <a name="requirement_random"></a> [random](#requirement\_random) | = 3.9.1 |
+| <a name="requirement_tls"></a> [tls](#requirement\_tls) | = 4.4.2 |
 
 ## Providers
 
 | Name | Version |
 |------|---------|
-| <a name="provider_aws"></a> [aws](#provider\_aws) | >= 6.20 |
-| <a name="provider_null"></a> [null](#provider\_null) | n/a |
+| <a name="provider_aws"></a> [aws](#provider\_aws) | = 6.75.0 |
+| <a name="provider_null"></a> [null](#provider\_null) | = 3.3.2 |
 
 ## Modules
 

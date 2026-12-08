@@ -4,15 +4,15 @@ terraform {
   required_providers {
     aws = {
       source  = "hashicorp/aws"
-      version = "~> 6.0"
+      version = "= 6.75.0"
     }
     kubernetes = {
       source  = "hashicorp/kubernetes"
-      version = "~> 3.0"
+      version = "= 3.2.1"
     }
     helm = {
       source  = "hashicorp/helm"
-      version = "~> 3.1"
+      version = "= 3.3.0"
     }
   }
 }

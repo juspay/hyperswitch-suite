@@ -4,11 +4,11 @@ terraform {
   required_providers {
     cloudinit = {
       source  = "hashicorp/cloudinit"
-      version = ">= 2.0"
+      version = "= 2.4.1"
     }
     null = {
       source  = "hashicorp/null"
-      version = ">= 3.0"
+      version = "= 3.3.2"
     }
   }
 }

@@ -10,15 +10,15 @@ See [`tests/user-data/`](https://github.com/terraform-aws-modules/terraform-aws-
 | Name | Version |
 |------|---------|
 | <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.5.7 |
-| <a name="requirement_cloudinit"></a> [cloudinit](#requirement\_cloudinit) | >= 2.0 |
-| <a name="requirement_null"></a> [null](#requirement\_null) | >= 3.0 |
+| <a name="requirement_cloudinit"></a> [cloudinit](#requirement\_cloudinit) | = 2.4.1 |
+| <a name="requirement_null"></a> [null](#requirement\_null) | = 3.3.2 |
 
 ## Providers
 
 | Name | Version |
 |------|---------|
-| <a name="provider_cloudinit"></a> [cloudinit](#provider\_cloudinit) | >= 2.0 |
-| <a name="provider_null"></a> [null](#provider\_null) | >= 3.0 |
+| <a name="provider_cloudinit"></a> [cloudinit](#provider\_cloudinit) | = 2.4.1 |
+| <a name="provider_null"></a> [null](#provider\_null) | = 3.3.2 |
 
 ## Modules
 

@@ -124,3 +124,9 @@ variable "common_tags" {
   type        = map(string)
   default     = {}
 }
+
+variable "ingress_hostname" {
+  description = "Regional Istio ingress DNS hostname published by external-dns"
+  type        = string
+  default     = null
+}
