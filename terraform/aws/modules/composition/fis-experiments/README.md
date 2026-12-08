@@ -169,15 +169,15 @@ See `outputs.tf` for the emitted experiment template IDs and alarm ARN.
 | Name | Version |
 |------|---------|
 | <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.0 |
-| <a name="requirement_aws"></a> [aws](#requirement\_aws) | >= 5.0 |
-| <a name="requirement_awscc"></a> [awscc](#requirement\_awscc) | >= 1.0 |
+| <a name="requirement_aws"></a> [aws](#requirement\_aws) | = 6.75.0 |
+| <a name="requirement_awscc"></a> [awscc](#requirement\_awscc) | = 1.111.0 |
 
 ## Providers
 
 | Name | Version |
 |------|---------|
-| <a name="provider_aws"></a> [aws](#provider\_aws) | >= 5.0 |
-| <a name="provider_awscc"></a> [awscc](#provider\_awscc) | >= 1.0 |
+| <a name="provider_aws"></a> [aws](#provider\_aws) | = 6.75.0 |
+| <a name="provider_awscc"></a> [awscc](#provider\_awscc) | = 1.111.0 |
 
 ## Modules
 
@@ -187,31 +187,31 @@ No modules.
 
 | Name | Type |
 |------|------|
-| [aws_cloudwatch_metric_alarm.fis_stop_condition](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/cloudwatch_metric_alarm) | resource |
-| [aws_cloudwatch_metric_alarm.fis_stop_connections](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/cloudwatch_metric_alarm) | resource |
-| [aws_cloudwatch_metric_alarm.fis_stop_memory](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/cloudwatch_metric_alarm) | resource |
-| [aws_cloudwatch_metric_alarm.redis_connections_stop](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/cloudwatch_metric_alarm) | resource |
-| [aws_cloudwatch_metric_alarm.redis_cpu_stop](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/cloudwatch_metric_alarm) | resource |
-| [aws_cloudwatch_metric_alarm.redis_memory_stop](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/cloudwatch_metric_alarm) | resource |
-| [aws_cloudwatch_metric_alarm.redis_replica_lag_stop](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/cloudwatch_metric_alarm) | resource |
-| [aws_fis_experiment_template.aurora_failover](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/fis_experiment_template) | resource |
-| [aws_fis_experiment_template.combined_failover_reboot](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/fis_experiment_template) | resource |
-| [aws_fis_experiment_template.connection_exhaustion_lambda](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/fis_experiment_template) | resource |
-| [aws_fis_experiment_template.cpu_stress_lambda](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/fis_experiment_template) | resource |
-| [aws_fis_experiment_template.ec2_termination](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/fis_experiment_template) | resource |
-| [aws_fis_experiment_template.memory_stress_lambda](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/fis_experiment_template) | resource |
-| [aws_fis_experiment_template.network_latency](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/fis_experiment_template) | resource |
-| [aws_fis_experiment_template.network_latency_simple](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/fis_experiment_template) | resource |
-| [aws_fis_experiment_template.rds_reboot](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/fis_experiment_template) | resource |
-| [aws_fis_experiment_template.redis_connection_exhaustion_lambda](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/fis_experiment_template) | resource |
-| [aws_fis_experiment_template.redis_cpu_stress_lambda](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/fis_experiment_template) | resource |
-| [aws_fis_experiment_template.redis_failover](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/fis_experiment_template) | resource |
-| [aws_fis_experiment_template.redis_failover_under_stress](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/fis_experiment_template) | resource |
-| [aws_fis_experiment_template.redis_memory_stress_lambda](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/fis_experiment_template) | resource |
-| [aws_iam_role.fis_execution](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_role) | resource |
-| [aws_iam_role_policy.fis_execution](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_role_policy) | resource |
-| [awscc_fis_experiment_template.az_power_interruption](https://registry.terraform.io/providers/hashicorp/awscc/latest/docs/resources/fis_experiment_template) | resource |
-| [awscc_fis_experiment_template.network_disruption](https://registry.terraform.io/providers/hashicorp/awscc/latest/docs/resources/fis_experiment_template) | resource |
+| [aws_cloudwatch_metric_alarm.fis_stop_condition](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/cloudwatch_metric_alarm) | resource |
+| [aws_cloudwatch_metric_alarm.fis_stop_connections](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/cloudwatch_metric_alarm) | resource |
+| [aws_cloudwatch_metric_alarm.fis_stop_memory](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/cloudwatch_metric_alarm) | resource |
+| [aws_cloudwatch_metric_alarm.redis_connections_stop](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/cloudwatch_metric_alarm) | resource |
+| [aws_cloudwatch_metric_alarm.redis_cpu_stop](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/cloudwatch_metric_alarm) | resource |
+| [aws_cloudwatch_metric_alarm.redis_memory_stop](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/cloudwatch_metric_alarm) | resource |
+| [aws_cloudwatch_metric_alarm.redis_replica_lag_stop](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/cloudwatch_metric_alarm) | resource |
+| [aws_fis_experiment_template.aurora_failover](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/fis_experiment_template) | resource |
+| [aws_fis_experiment_template.combined_failover_reboot](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/fis_experiment_template) | resource |
+| [aws_fis_experiment_template.connection_exhaustion_lambda](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/fis_experiment_template) | resource |
+| [aws_fis_experiment_template.cpu_stress_lambda](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/fis_experiment_template) | resource |
+| [aws_fis_experiment_template.ec2_termination](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/fis_experiment_template) | resource |
+| [aws_fis_experiment_template.memory_stress_lambda](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/fis_experiment_template) | resource |
+| [aws_fis_experiment_template.network_latency](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/fis_experiment_template) | resource |
+| [aws_fis_experiment_template.network_latency_simple](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/fis_experiment_template) | resource |
+| [aws_fis_experiment_template.rds_reboot](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/fis_experiment_template) | resource |
+| [aws_fis_experiment_template.redis_connection_exhaustion_lambda](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/fis_experiment_template) | resource |
+| [aws_fis_experiment_template.redis_cpu_stress_lambda](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/fis_experiment_template) | resource |
+| [aws_fis_experiment_template.redis_failover](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/fis_experiment_template) | resource |
+| [aws_fis_experiment_template.redis_failover_under_stress](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/fis_experiment_template) | resource |
+| [aws_fis_experiment_template.redis_memory_stress_lambda](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/fis_experiment_template) | resource |
+| [aws_iam_role.fis_execution](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/iam_role) | resource |
+| [aws_iam_role_policy.fis_execution](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/iam_role_policy) | resource |
+| [awscc_fis_experiment_template.az_power_interruption](https://registry.terraform.io/providers/hashicorp/awscc/1.111.0/docs/resources/fis_experiment_template) | resource |
+| [awscc_fis_experiment_template.network_disruption](https://registry.terraform.io/providers/hashicorp/awscc/1.111.0/docs/resources/fis_experiment_template) | resource |
 
 ## Inputs
 

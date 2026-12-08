@@ -1,13 +1,15 @@
 <!-- BEGIN_TF_DOCS -->
 ## Requirements
 
-No requirements.
+| Name | Version |
+|------|---------|
+| <a name="requirement_aws"></a> [aws](#requirement\_aws) | = 6.75.0 |
 
 ## Providers
 
 | Name | Version |
 |------|---------|
-| <a name="provider_aws"></a> [aws](#provider\_aws) | n/a |
+| <a name="provider_aws"></a> [aws](#provider\_aws) | = 6.75.0 |
 
 ## Modules
 
@@ -17,9 +19,9 @@ No modules.
 
 | Name | Type |
 |------|------|
-| [aws_network_acl.main](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/network_acl) | resource |
-| [aws_network_acl_rule.egress](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/network_acl_rule) | resource |
-| [aws_network_acl_rule.ingress](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/network_acl_rule) | resource |
+| [aws_network_acl.main](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/network_acl) | resource |
+| [aws_network_acl_rule.egress](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/network_acl_rule) | resource |
+| [aws_network_acl_rule.ingress](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/network_acl_rule) | resource |
 
 ## Inputs
 

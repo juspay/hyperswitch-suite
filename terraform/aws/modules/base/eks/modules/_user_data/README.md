@@ -10,15 +10,15 @@ See [`tests/user-data/`](https://github.com/terraform-aws-modules/terraform-aws-
 | Name | Version |
 |------|---------|
 | <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.5.7 |
-| <a name="requirement_cloudinit"></a> [cloudinit](#requirement\_cloudinit) | >= 2.0 |
-| <a name="requirement_null"></a> [null](#requirement\_null) | >= 3.0 |
+| <a name="requirement_cloudinit"></a> [cloudinit](#requirement\_cloudinit) | = 2.4.1 |
+| <a name="requirement_null"></a> [null](#requirement\_null) | = 3.3.2 |
 
 ## Providers
 
 | Name | Version |
 |------|---------|
-| <a name="provider_cloudinit"></a> [cloudinit](#provider\_cloudinit) | >= 2.0 |
-| <a name="provider_null"></a> [null](#provider\_null) | >= 3.0 |
+| <a name="provider_cloudinit"></a> [cloudinit](#provider\_cloudinit) | = 2.4.1 |
+| <a name="provider_null"></a> [null](#provider\_null) | = 3.3.2 |
 
 ## Modules
 
@@ -28,9 +28,9 @@ No modules.
 
 | Name | Type |
 |------|------|
-| [null_resource.validate_cluster_service_cidr](https://registry.terraform.io/providers/hashicorp/null/latest/docs/resources/resource) | resource |
-| [cloudinit_config.al2023_eks_managed_node_group](https://registry.terraform.io/providers/hashicorp/cloudinit/latest/docs/data-sources/config) | data source |
-| [cloudinit_config.al2_eks_managed_node_group](https://registry.terraform.io/providers/hashicorp/cloudinit/latest/docs/data-sources/config) | data source |
+| [null_resource.validate_cluster_service_cidr](https://registry.terraform.io/providers/hashicorp/null/3.3.2/docs/resources/resource) | resource |
+| [cloudinit_config.al2023_eks_managed_node_group](https://registry.terraform.io/providers/hashicorp/cloudinit/2.4.1/docs/data-sources/config) | data source |
+| [cloudinit_config.al2_eks_managed_node_group](https://registry.terraform.io/providers/hashicorp/cloudinit/2.4.1/docs/data-sources/config) | data source |
 
 ## Inputs
 

@@ -4,13 +4,13 @@
 | Name | Version |
 |------|---------|
 | <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.5 |
-| <a name="requirement_aws"></a> [aws](#requirement\_aws) | >= 6.10.0 |
+| <a name="requirement_aws"></a> [aws](#requirement\_aws) | = 6.75.0 |
 
 ## Providers
 
 | Name | Version |
 |------|---------|
-| <a name="provider_aws"></a> [aws](#provider\_aws) | >= 6.10.0 |
+| <a name="provider_aws"></a> [aws](#provider\_aws) | 6.75.0 |
 
 ## Modules
 
@@ -51,29 +51,29 @@
 
 | Name | Type |
 |------|------|
-| [aws_cloudwatch_log_group.flow_logs](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/cloudwatch_log_group) | resource |
-| [aws_iam_role.flow_logs](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_role) | resource |
-| [aws_iam_role_policy.flow_logs](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_role_policy) | resource |
-| [aws_kms_key.flow_logs](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/kms_key) | resource |
-| [aws_route.accepter_peering_routes](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/route) | resource |
-| [aws_route.peering_routes](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/route) | resource |
-| [aws_route_table_association.data_stack](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/route_table_association) | resource |
-| [aws_route_table_association.database](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/route_table_association) | resource |
-| [aws_route_table_association.eks_control_plane](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/route_table_association) | resource |
-| [aws_route_table_association.eks_workers](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/route_table_association) | resource |
-| [aws_route_table_association.elasticache](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/route_table_association) | resource |
-| [aws_route_table_association.external_incoming](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/route_table_association) | resource |
-| [aws_route_table_association.incoming_envoy](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/route_table_association) | resource |
-| [aws_route_table_association.lambda](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/route_table_association) | resource |
-| [aws_route_table_association.locker_database](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/route_table_association) | resource |
-| [aws_route_table_association.locker_server](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/route_table_association) | resource |
-| [aws_route_table_association.management](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/route_table_association) | resource |
-| [aws_route_table_association.outgoing_proxy](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/route_table_association) | resource |
-| [aws_route_table_association.utils](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/route_table_association) | resource |
-| [aws_vpc_peering_connection.requester](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/vpc_peering_connection) | resource |
-| [aws_vpc_peering_connection_accepter.accepter](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/vpc_peering_connection_accepter) | resource |
-| [aws_caller_identity.flow_logs](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/caller_identity) | data source |
-| [aws_partition.flow_logs](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/partition) | data source |
+| [aws_cloudwatch_log_group.flow_logs](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/cloudwatch_log_group) | resource |
+| [aws_iam_role.flow_logs](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/iam_role) | resource |
+| [aws_iam_role_policy.flow_logs](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/iam_role_policy) | resource |
+| [aws_kms_key.flow_logs](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/kms_key) | resource |
+| [aws_route.accepter_peering_routes](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/route) | resource |
+| [aws_route.peering_routes](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/route) | resource |
+| [aws_route_table_association.data_stack](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/route_table_association) | resource |
+| [aws_route_table_association.database](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/route_table_association) | resource |
+| [aws_route_table_association.eks_control_plane](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/route_table_association) | resource |
+| [aws_route_table_association.eks_workers](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/route_table_association) | resource |
+| [aws_route_table_association.elasticache](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/route_table_association) | resource |
+| [aws_route_table_association.external_incoming](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/route_table_association) | resource |
+| [aws_route_table_association.incoming_envoy](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/route_table_association) | resource |
+| [aws_route_table_association.lambda](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/route_table_association) | resource |
+| [aws_route_table_association.locker_database](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/route_table_association) | resource |
+| [aws_route_table_association.locker_server](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/route_table_association) | resource |
+| [aws_route_table_association.management](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/route_table_association) | resource |
+| [aws_route_table_association.outgoing_proxy](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/route_table_association) | resource |
+| [aws_route_table_association.utils](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/route_table_association) | resource |
+| [aws_vpc_peering_connection.requester](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/vpc_peering_connection) | resource |
+| [aws_vpc_peering_connection_accepter.accepter](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/vpc_peering_connection_accepter) | resource |
+| [aws_caller_identity.flow_logs](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/data-sources/caller_identity) | data source |
+| [aws_partition.flow_logs](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/data-sources/partition) | data source |
 
 ## Inputs
 
