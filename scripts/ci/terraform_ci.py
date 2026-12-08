@@ -183,7 +183,53 @@ def prune_changed_selections(directory, pins):
     lock.write_text(text)
 
 
+def documentation_dirs():
+    """Use tracked module sources, never dependencies downloaded under .terraform."""
+    tracked = run("git", "ls-files", "-z", "--", str(AWS), capture_output=True).stdout
+    directories = {Path(os.fsdecode(path)).parent for path in tracked.split(b"\0")
+                   if path and os.fsdecode(path).endswith((".tf", ".tf.json"))}
+    return sorted(directory for directory in directories
+                  if not {".terraform", ".terragrunt-cache", ".git"}.intersection(directory.parts))
+
+
+def lock_providers(directory, pins, verified):
+    """Fetch signed multi-platform checksums once per provider/version per CI run.
+
+    init validates each module's selections against its full dependency tree. Share
+    only verified package hashes; retain that module's own version constraints and
+    existing hashes. This does not bypass Terraform's package checksum validation.
+    """
+    new = sorted(source for source, version in pins.items() if (source, version) not in verified)
+    if new:
+        run("terraform", f"-chdir={directory}", "providers", "lock",
+            *(f"-platform={platform}" for platform in PLATFORMS), *new)
+    lock = directory / ".terraform.lock.hcl"
+    text = lock.read_text()
+    with lock.open() as stream:
+        entries = {source: attrs for entry in hcl2.load(stream, serialization_options=HCL_OPTIONS).get("provider", [])
+                   for source, attrs in entry.items()}
+    for source in new:
+        if entries[source]["version"] != pins[source] or not entries[source].get("hashes"):
+            raise ValueError(f"{lock}: unexpected selection or missing checksums for {source}")
+        verified[(source, pins[source])] = set(entries[source]["hashes"])
+    for source, version in pins.items():
+        entry = entries[source]
+        if entry["version"] != version:
+            raise ValueError(f"{lock}: unexpected provider version for {source}")
+        hashes = set(entry.get("hashes", [])) | verified[(source, version)]
+        if hashes == set(entry.get("hashes", [])):
+            continue
+        pattern = r'(provider "' + re.escape(source) + r'" \{.*?\bhashes\s*=\s*)\[.*?\]'
+        replacement = "[\n" + "".join(f"    {json.dumps(value)},\n" for value in sorted(hashes)) + "  ]"
+        text, count = re.subn(pattern, lambda match: match[1] + replacement, text, count=1, flags=re.S)
+        if count != 1:
+            raise ValueError(f"{lock}: could not update package hashes for {source}")
+    if text != lock.read_text():
+        lock.write_text(text)
+
+
 def validate(selection):
+    verified = {}
     for file in selection["files"]:
         if file.endswith(".json"):
             json.loads(Path(file).read_text())
@@ -207,8 +253,7 @@ def validate(selection):
         pins = check_pins(directory, resolved=True)
         prune_changed_selections(directory, pins)
         run("terraform", f"-chdir={directory}", "init", "-backend=false", "-input=false", "-no-color")
-        run("terraform", f"-chdir={directory}", "providers", "lock",
-            *(f"-platform={platform}" for platform in PLATFORMS))
+        lock_providers(directory, pins, verified)
         run("terraform", f"-chdir={directory}", "init", "-backend=false", "-input=false", "-lockfile=readonly", "-no-color")
         run("tflint", f"--chdir={directory}", "--init")
         run("tflint", f"--chdir={directory}", "--format=compact", "--minimum-failure-severity=error")
@@ -241,7 +286,7 @@ def stage(selection, destination):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("changes", "check", "locks", "validate", "stage"))
+    parser.add_argument("command", choices=("changes", "check", "locks", "docs", "validate", "stage"))
     parser.add_argument("--tracked", action="store_true", help="Require lock files to be tracked by Git")
     parser.add_argument("--base")
     parser.add_argument("--head", default="HEAD")
@@ -264,6 +309,14 @@ def main():
             if errors:
                 raise ValueError("\n".join(errors))
             print(f"All provider requirements in {len(dirs)} AWS modules are exactly pinned.")
+        elif args.command == "docs":
+            directories = ",".join(str(directory) for directory in documentation_dirs())
+            if not directories:
+                raise ValueError("No tracked AWS module directories found")
+            if os.environ.get("GITHUB_OUTPUT"):
+                with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+                    output.write(f"directories={directories}\n")
+            print(directories)
         elif args.command == "locks":
             check_locks(tracked=args.tracked)
         elif args.command == "validate":
