@@ -24,45 +24,45 @@ No modules.
 
 | Name | Type |
 |------|------|
-| [aws_ebs_volume.keeper_data](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/ebs_volume) | resource |
-| [aws_ebs_volume.keeper_data2](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/ebs_volume) | resource |
-| [aws_ebs_volume.server_data](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/ebs_volume) | resource |
-| [aws_ebs_volume.server_data2](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/ebs_volume) | resource |
-| [aws_iam_instance_profile.clickhouse](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_instance_profile) | resource |
-| [aws_iam_role.clickhouse](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_role) | resource |
-| [aws_iam_role_policy.clickhouse_inline](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_role_policy) | resource |
-| [aws_iam_role_policy_attachment.clickhouse_managed](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_role_policy_attachment) | resource |
-| [aws_instance.keeper](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/instance) | resource |
-| [aws_instance.server](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/instance) | resource |
-| [aws_key_pair.clickhouse](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/key_pair) | resource |
-| [aws_lb.clickhouse_alb](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/lb) | resource |
-| [aws_lb_listener.clickhouse](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/lb_listener) | resource |
-| [aws_lb_target_group.clickhouse](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/lb_target_group) | resource |
-| [aws_lb_target_group_attachment.clickhouse](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/lb_target_group_attachment) | resource |
-| [aws_network_interface.keeper](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/network_interface) | resource |
-| [aws_network_interface.server](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/network_interface) | resource |
-| [aws_security_group.keeper](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/security_group) | resource |
-| [aws_security_group.server](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/security_group) | resource |
-| [aws_security_group_rule.keeper_from_server_ingress](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/security_group_rule) | resource |
-| [aws_security_group_rule.keeper_self_egress](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/security_group_rule) | resource |
-| [aws_security_group_rule.keeper_self_ingress](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/security_group_rule) | resource |
-| [aws_security_group_rule.keeper_to_server_egress](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/security_group_rule) | resource |
-| [aws_security_group_rule.keeper_vpc_endpoint_egress](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/security_group_rule) | resource |
-| [aws_security_group_rule.server_from_keeper_ingress](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/security_group_rule) | resource |
-| [aws_security_group_rule.server_self_egress](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/security_group_rule) | resource |
-| [aws_security_group_rule.server_self_ingress](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/security_group_rule) | resource |
-| [aws_security_group_rule.server_to_keeper_egress](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/security_group_rule) | resource |
-| [aws_security_group_rule.server_vpc_endpoint_egress](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/security_group_rule) | resource |
-| [aws_security_group_rule.vpc_endpoint_keeper_ingress](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/security_group_rule) | resource |
-| [aws_security_group_rule.vpc_endpoint_server_ingress](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/security_group_rule) | resource |
-| [aws_ssm_parameter.clickhouse_private_key](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/ssm_parameter) | resource |
-| [aws_volume_attachment.keeper_data](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/volume_attachment) | resource |
-| [aws_volume_attachment.keeper_data2](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/volume_attachment) | resource |
-| [aws_volume_attachment.server_data](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/volume_attachment) | resource |
-| [aws_volume_attachment.server_data2](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/volume_attachment) | resource |
-| [time_sleep.wait_for_keeper](https://registry.terraform.io/providers/hashicorp/time/latest/docs/resources/sleep) | resource |
-| [tls_private_key.clickhouse](https://registry.terraform.io/providers/hashicorp/tls/latest/docs/resources/private_key) | resource |
-| [aws_caller_identity.current](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/caller_identity) | data source |
+| [aws_ebs_volume.keeper_data](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/ebs_volume) | resource |
+| [aws_ebs_volume.keeper_data2](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/ebs_volume) | resource |
+| [aws_ebs_volume.server_data](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/ebs_volume) | resource |
+| [aws_ebs_volume.server_data2](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/ebs_volume) | resource |
+| [aws_iam_instance_profile.clickhouse](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/iam_instance_profile) | resource |
+| [aws_iam_role.clickhouse](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/iam_role) | resource |
+| [aws_iam_role_policy.clickhouse_inline](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/iam_role_policy) | resource |
+| [aws_iam_role_policy_attachment.clickhouse_managed](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/iam_role_policy_attachment) | resource |
+| [aws_instance.keeper](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/instance) | resource |
+| [aws_instance.server](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/instance) | resource |
+| [aws_key_pair.clickhouse](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/key_pair) | resource |
+| [aws_lb.clickhouse_alb](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/lb) | resource |
+| [aws_lb_listener.clickhouse](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/lb_listener) | resource |
+| [aws_lb_target_group.clickhouse](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/lb_target_group) | resource |
+| [aws_lb_target_group_attachment.clickhouse](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/lb_target_group_attachment) | resource |
+| [aws_network_interface.keeper](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/network_interface) | resource |
+| [aws_network_interface.server](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/network_interface) | resource |
+| [aws_security_group.keeper](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/security_group) | resource |
+| [aws_security_group.server](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/security_group) | resource |
+| [aws_security_group_rule.keeper_from_server_ingress](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/security_group_rule) | resource |
+| [aws_security_group_rule.keeper_self_egress](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/security_group_rule) | resource |
+| [aws_security_group_rule.keeper_self_ingress](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/security_group_rule) | resource |
+| [aws_security_group_rule.keeper_to_server_egress](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/security_group_rule) | resource |
+| [aws_security_group_rule.keeper_vpc_endpoint_egress](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/security_group_rule) | resource |
+| [aws_security_group_rule.server_from_keeper_ingress](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/security_group_rule) | resource |
+| [aws_security_group_rule.server_self_egress](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/security_group_rule) | resource |
+| [aws_security_group_rule.server_self_ingress](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/security_group_rule) | resource |
+| [aws_security_group_rule.server_to_keeper_egress](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/security_group_rule) | resource |
+| [aws_security_group_rule.server_vpc_endpoint_egress](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/security_group_rule) | resource |
+| [aws_security_group_rule.vpc_endpoint_keeper_ingress](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/security_group_rule) | resource |
+| [aws_security_group_rule.vpc_endpoint_server_ingress](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/security_group_rule) | resource |
+| [aws_ssm_parameter.clickhouse_private_key](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/ssm_parameter) | resource |
+| [aws_volume_attachment.keeper_data](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/volume_attachment) | resource |
+| [aws_volume_attachment.keeper_data2](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/volume_attachment) | resource |
+| [aws_volume_attachment.server_data](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/volume_attachment) | resource |
+| [aws_volume_attachment.server_data2](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/volume_attachment) | resource |
+| [time_sleep.wait_for_keeper](https://registry.terraform.io/providers/hashicorp/time/0.14.2/docs/resources/sleep) | resource |
+| [tls_private_key.clickhouse](https://registry.terraform.io/providers/hashicorp/tls/4.4.2/docs/resources/private_key) | resource |
+| [aws_caller_identity.current](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/data-sources/caller_identity) | data source |
 
 ## Inputs
 

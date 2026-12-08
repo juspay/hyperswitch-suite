@@ -20,11 +20,11 @@ No modules.
 
 | Name | Type |
 |------|------|
-| [aws_sns_topic.topics](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/sns_topic) | resource |
-| [aws_sns_topic_data_protection_policy.data_protection_policies](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/sns_topic_data_protection_policy) | resource |
-| [aws_sns_topic_policy.policies](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/sns_topic_policy) | resource |
-| [aws_sns_topic_subscription.subscriptions](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/sns_topic_subscription) | resource |
-| [aws_region.current](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/region) | data source |
+| [aws_sns_topic.topics](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/sns_topic) | resource |
+| [aws_sns_topic_data_protection_policy.data_protection_policies](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/sns_topic_data_protection_policy) | resource |
+| [aws_sns_topic_policy.policies](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/sns_topic_policy) | resource |
+| [aws_sns_topic_subscription.subscriptions](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/sns_topic_subscription) | resource |
+| [aws_region.current](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/data-sources/region) | data source |
 
 ## Inputs
 

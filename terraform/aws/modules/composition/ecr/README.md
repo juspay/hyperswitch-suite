@@ -20,10 +20,10 @@ No modules.
 
 | Name | Type |
 |------|------|
-| [aws_ecr_lifecycle_policy.lifecycle_policies](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/ecr_lifecycle_policy) | resource |
-| [aws_ecr_repository.repositories](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/ecr_repository) | resource |
-| [aws_ecr_repository_policy.policies](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/ecr_repository_policy) | resource |
-| [aws_region.current](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/region) | data source |
+| [aws_ecr_lifecycle_policy.lifecycle_policies](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/ecr_lifecycle_policy) | resource |
+| [aws_ecr_repository.repositories](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/ecr_repository) | resource |
+| [aws_ecr_repository_policy.policies](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/ecr_repository_policy) | resource |
+| [aws_region.current](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/data-sources/region) | data source |
 
 ## Inputs
 

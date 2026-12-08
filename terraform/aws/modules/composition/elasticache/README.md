@@ -41,7 +41,7 @@ selected key and optional module-created key. Key creation defaults to off.
 
 | Name | Version |
 |------|---------|
-| <a name="provider_aws"></a> [aws](#provider\_aws) | = 6.75.0 |
+| <a name="provider_aws"></a> [aws](#provider\_aws) | 6.75.0 |
 
 ## Modules
 
@@ -53,11 +53,11 @@ selected key and optional module-created key. Key creation defaults to off.
 
 | Name | Type |
 |------|------|
-| [aws_cloudwatch_log_group.log_delivery](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/cloudwatch_log_group) | resource |
-| [aws_elasticache_global_replication_group.main](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/elasticache_global_replication_group) | resource |
-| [aws_elasticache_replication_group.main](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/elasticache_replication_group) | resource |
-| [aws_elasticache_subnet_group.elasticache_subnet_group](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/elasticache_subnet_group) | resource |
-| [aws_security_group.elasticache_sg](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/security_group) | resource |
+| [aws_cloudwatch_log_group.log_delivery](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/cloudwatch_log_group) | resource |
+| [aws_elasticache_global_replication_group.main](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/elasticache_global_replication_group) | resource |
+| [aws_elasticache_replication_group.main](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/elasticache_replication_group) | resource |
+| [aws_elasticache_subnet_group.elasticache_subnet_group](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/elasticache_subnet_group) | resource |
+| [aws_security_group.elasticache_sg](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/security_group) | resource |
 
 ## Inputs
 

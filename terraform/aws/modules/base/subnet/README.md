@@ -1,7 +1,9 @@
 <!-- BEGIN_TF_DOCS -->
 ## Requirements
 
-No requirements.
+| Name | Version |
+|------|---------|
+| <a name="requirement_aws"></a> [aws](#requirement\_aws) | = 6.75.0 |
 
 ## Providers
 
@@ -17,13 +19,13 @@ No modules.
 
 | Name | Type |
 |------|------|
-| [aws_nat_gateway.main](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/nat_gateway) | resource |
-| [aws_route.internet_gateway](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/route) | resource |
-| [aws_route.nat_gateway](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/route) | resource |
-| [aws_route_table.main](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/route_table) | resource |
-| [aws_route_table_association.existing](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/route_table_association) | resource |
-| [aws_route_table_association.main](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/route_table_association) | resource |
-| [aws_subnet.main](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/subnet) | resource |
+| [aws_nat_gateway.main](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/nat_gateway) | resource |
+| [aws_route.internet_gateway](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/route) | resource |
+| [aws_route.nat_gateway](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/route) | resource |
+| [aws_route_table.main](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/route_table) | resource |
+| [aws_route_table_association.existing](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/route_table_association) | resource |
+| [aws_route_table_association.main](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/route_table_association) | resource |
+| [aws_subnet.main](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/subnet) | resource |
 
 ## Inputs
 
