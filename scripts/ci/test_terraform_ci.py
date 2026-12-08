@@ -1,0 +1,122 @@
+"""Regression checks for provider policy and lock-file generation."""
+import json
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+import terraform_ci as ci
+
+
+class ProviderPolicyTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.module = Path(self.temp.name)
+
+    def write(self, text, name="main.tf"):
+        (self.module / name).write_text(text)
+
+    def test_exact_versions_and_aliases(self):
+        self.write('''terraform { required_providers {
+          aws = { source = "hashicorp/aws", version = "= 6.75.0", configuration_aliases = [aws.other] }
+          random = { source = "hashicorp/random", version = "3.9.1" }
+        } }
+        resource "aws_s3_bucket" "test" { provider = aws.other }
+        resource "random_id" "test" { byte_length = 4 }
+        ''')
+        self.assertEqual(ci.check_pins(self.module)["registry.terraform.io/hashicorp/aws"], "6.75.0")
+
+    def test_rejects_ranges_missing_versions_and_interpolation(self):
+        for version in ('~> 6.0', '>= 6.0', '= 6.75.0, < 7.0', '${var.version}', ''):
+            with self.subTest(version=version):
+                self.write('terraform { required_providers { aws = { source = "hashicorp/aws", version = '+json.dumps(version)+' } } }')
+                with self.assertRaisesRegex(ValueError, 'exact version'):
+                    ci.check_pins(self.module)
+
+    def test_rejects_implicit_provider_despite_comment(self):
+        self.write('# version = "= 6.75.0"\nresource "aws_s3_bucket" "test" {}')
+        with self.assertRaisesRegex(ValueError, 'without an explicit'):
+            ci.check_pins(self.module)
+
+    def test_provider_configuration_also_needs_pin(self):
+        self.write('provider "aws" { region = "us-east-1" }')
+        with self.assertRaises(ValueError):
+            ci.check_pins(self.module)
+
+    def test_builtin_provider_needs_no_pin(self):
+        self.write('resource "terraform_data" "test" { input = "test" }')
+        self.assertEqual(ci.check_pins(self.module), {})
+
+    def test_json_configuration(self):
+        self.write(json.dumps({'terraform': {'required_providers': {'aws': {'source': 'hashicorp/aws', 'version': '= 6.75.0'}}}, 'resource': {'aws_s3_bucket': {'test': {}}}}), 'main.tf.json')
+        self.assertEqual(len(ci.check_pins(self.module)), 1)
+
+    def test_resolved_dependency_requires_root_pin(self):
+        self.write('terraform { required_providers { aws = { version = "= 6.75.0" } } }')
+        child = self.module / '.terraform/modules/child'
+        child.mkdir(parents=True)
+        (child / 'main.tf').write_text('resource "tls_private_key" "test" { algorithm = "RSA" }')
+        (child.parent / 'modules.json').write_text(json.dumps({'Modules': [{'Key': 'child', 'Dir': '.terraform/modules/child'}]}))
+        with self.assertRaisesRegex(ValueError, 'add an exact root pin'):
+            ci.check_pins(self.module, resolved=True)
+        with (self.module / 'main.tf').open('a') as stream:
+            stream.write('\nterraform { required_providers { tls = { version = "= 4.4.2" } } }')
+        self.assertEqual(len(ci.check_pins(self.module, resolved=True)), 2)
+
+    def test_exact_pin_in_child_locks_shared_provider_selection(self):
+        self.write('terraform { required_providers { aws = { version = "= 6.75.0" } } }')
+        child = self.module / '.terraform/modules/child'
+        child.mkdir(parents=True)
+        (child / 'main.tf').write_text('terraform { required_providers { tls = { version = "= 4.4.2" } } }')
+        (child.parent / 'modules.json').write_text(json.dumps({'Modules': [{'Key': 'child', 'Dir': '.terraform/modules/child'}]}))
+        self.assertEqual(ci.check_pins(self.module, resolved=True)['registry.terraform.io/hashicorp/tls'], '4.4.2')
+
+    def test_prune_keeps_trusted_hashes_for_unchanged_selection(self):
+        lock = self.module / '.terraform.lock.hcl'
+        lock.write_text('''# Maintained by Terraform.
+provider "registry.terraform.io/hashicorp/aws" {
+  version = "6.70.0"
+  hashes = ["h1:old"]
+}
+provider "registry.terraform.io/hashicorp/tls" {
+  version = "4.4.2"
+  hashes = ["h1:keep"]
+}
+''')
+        ci.prune_changed_selections(self.module, {'registry.terraform.io/hashicorp/aws': '6.75.0', 'registry.terraform.io/hashicorp/tls': '4.4.2'})
+        self.assertNotIn('6.70.0', lock.read_text())
+        self.assertIn('h1:keep', lock.read_text())
+        self.assertIn('# Maintained', lock.read_text())
+
+    def test_lockfile_only_change_selects_its_module(self):
+        self.write('terraform {}')
+        lock = self.module / '.terraform.lock.hcl'
+        lock.write_text('# changed')
+        relative = Path('terraform/aws/modules/example')
+        with patch.object(ci, 'run') as run, patch.object(Path, 'is_dir', return_value=True), patch.object(Path, 'is_file', return_value=True), patch.object(ci, 'tf_files', return_value=[relative / 'main.tf']):
+            run.return_value.stdout = b'terraform/aws/modules/example/.terraform.lock.hcl\0'
+            selection = ci.changes('base', 'head')
+        self.assertEqual(selection['directories'], [str(relative)])
+        self.assertEqual(selection['files'], [])
+
+    def test_helper_change_rechecks_all_aws_modules(self):
+        with patch.object(ci, 'run') as run, patch.object(ci, 'module_dirs', return_value=[ci.AWS / 'example']) as dirs, patch.object(Path, 'is_file', return_value=True):
+            run.return_value.stdout = b'scripts/ci/terraform_ci.py\0'
+            selection = ci.changes('base', 'head')
+        dirs.assert_called_once_with(ci.AWS)
+        self.assertEqual(selection['directories'], [str(ci.AWS / 'example')])
+
+    def test_validation_does_not_use_upgrade_or_cloud_operations(self):
+        self.write('terraform { required_providers { aws = { version = "= 6.75.0" } } }')
+        with patch.object(ci, 'run') as run, patch.object(ci, 'AWS', self.module):
+            ci.validate({'files': [], 'directories': [str(self.module)]})
+        commands = [call.args for call in run.call_args_list]
+        self.assertFalse(any('-upgrade' in command for command in commands))
+        self.assertFalse(any('plan' in command or 'apply' in command for command in commands))
+        self.assertTrue(any('-lockfile=readonly' in command for command in commands))
+        self.assertTrue(any('lock' in command and '-platform=darwin_arm64' in command for command in commands))
+
+
+if __name__ == '__main__':
+    unittest.main()
