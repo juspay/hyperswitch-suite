@@ -23,7 +23,7 @@
 
 | Name | Type |
 |------|------|
-| [aws_s3_bucket_policy.enforce_tls](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/s3_bucket_policy) | resource |
+| [aws_s3_bucket_policy.enforce_tls](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/s3_bucket_policy) | resource |
 
 ## Inputs
 
