@@ -2,17 +2,6 @@ name: Terraform CI
 
 on:
   pull_request:
-    paths:
-      - 'terraform/**/*.tf'
-      - 'terraform/**/*.tf.json'
-      - 'terraform/**/*.tfvars'
-      - 'terraform/**/*.tfvars.json'
-      - 'terraform/**/.terraform.lock.hcl'
-      - 'terraform/**/.terraform-docs.yml'
-      - 'terraform/aws/modules/**/README.md'
-      - 'scripts/ci/terraform_ci.py'
-      - 'scripts/ci/test_terraform_ci.py'
-      - '.github/workflows/terraform-ci.yml'
 
 permissions:
   contents: read
@@ -22,7 +11,45 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  detect-changes:
+    name: Detect Terraform Changes
+    runs-on: ubuntu-latest
+    outputs:
+      relevant: ${{ steps.changed.outputs.relevant }}
+    steps:
+      - name: Checkout PR revision
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Detect relevant changes
+        id: changed
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          python - <<'PYCODE'
+          import fnmatch, os, subprocess
+          patterns = (
+              'terraform/*.tf', 'terraform/*.tf.json',
+              'terraform/*.tfvars', 'terraform/*.tfvars.json',
+              'terraform/*/.terraform.lock.hcl', 'terraform/*.terraform-docs.yml',
+              'terraform/aws/modules/**/README.md',
+              'scripts/ci/terraform_ci.py', 'scripts/ci/test_terraform_ci.py',
+              '.github/workflows/terraform-ci.yml',
+          )
+          changed = subprocess.check_output([
+              'git', 'diff', '--name-only', '-z', f"{os.environ['BASE_SHA']}...HEAD",
+          ]).decode().split('\0')
+          relevant = any(fnmatch.fnmatchcase(path, pattern) for path in changed for pattern in patterns)
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+              output.write(f"relevant={str(relevant).lower()}\n")
+          PYCODE
+
   terraform-checks:
+    needs: detect-changes
+    if: needs.detect-changes.outputs.relevant == 'true'
     name: Pins, Format, TFLint, Validate and Generate
     runs-on: ubuntu-latest
     timeout-minutes: 60
@@ -97,8 +124,8 @@ jobs:
 
   commit-generated:
     name: Commit READMEs and Provider Locks
-    needs: terraform-checks
-    if: github.event.pull_request.head.repo.full_name == github.repository
+    needs: [detect-changes, terraform-checks]
+    if: needs.detect-changes.outputs.relevant == 'true' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -175,15 +202,23 @@ jobs:
   terraform-check-summary:
     name: Terraform Check Summary
     if: always()
-    needs: [terraform-checks, commit-generated]
+    needs: [detect-changes, terraform-checks, commit-generated]
     runs-on: ubuntu-latest
     steps:
       - name: Check required results
         env:
+          DETECTION: ${{ needs.detect-changes.result }}
+          RELEVANT: ${{ needs.detect-changes.outputs.relevant }}
           CHECKS: ${{ needs.terraform-checks.result }}
           GENERATED: ${{ needs.commit-generated.result }}
           SAME_REPO: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
         run: |
+          test "$DETECTION" = success
+          if [ "$RELEVANT" = false ]; then
+            echo 'No Terraform-related changes; Terraform checks are not needed.' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          test "$RELEVANT" = true
           echo "Terraform checks: $CHECKS; generated-file commit: $GENERATED" >> "$GITHUB_STEP_SUMMARY"
           test "$CHECKS" = success
           if [ "$SAME_REPO" = true ]; then
