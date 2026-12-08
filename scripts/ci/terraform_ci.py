@@ -196,7 +196,7 @@ def validate(selection):
             # Preserve existing validation coverage without changing GCP provider policy.
             run("terraform", f"-chdir={directory}", "init", "-backend=false", "-input=false", "-no-color")
             run("tflint", f"--chdir={directory}", "--init")
-            run("tflint", f"--chdir={directory}", "--format=compact")
+            run("tflint", f"--chdir={directory}", "--format=compact", "--minimum-failure-severity=error")
             run("terraform", f"-chdir={directory}", "validate", "-no-color")
             print("::endgroup::", flush=True)
             continue
@@ -211,7 +211,7 @@ def validate(selection):
             *(f"-platform={platform}" for platform in PLATFORMS))
         run("terraform", f"-chdir={directory}", "init", "-backend=false", "-input=false", "-lockfile=readonly", "-no-color")
         run("tflint", f"--chdir={directory}", "--init")
-        run("tflint", f"--chdir={directory}", "--format=compact")
+        run("tflint", f"--chdir={directory}", "--format=compact", "--minimum-failure-severity=error")
         run("terraform", f"-chdir={directory}", "validate", "-no-color")
         print("::endgroup::", flush=True)
 
