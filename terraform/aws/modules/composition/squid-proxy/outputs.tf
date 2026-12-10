@@ -1,3 +1,13 @@
+output "lb_subnet_ids" {
+  description = "Comma-separated subnet IDs for the load balancer"
+  value       = join(",", var.lb_subnet_ids)
+}
+
+output "asg_subnet_ids" {
+  description = "Comma-separated subnet IDs for the Auto Scaling Group instances"
+  value       = join(",", var.proxy_subnet_ids)
+}
+
 output "nlb_arn" {
   description = "ARN of the Network Load Balancer"
   value       = var.create_nlb ? module.nlb[0].nlb_arn : var.existing_lb_arn
