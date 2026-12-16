@@ -16,13 +16,13 @@ resource "aws_iam_role" "this" {
       {
         Effect = "Allow"
         Principal = {
-          Federated = data.aws_iam_openid_connect_provider.eks.arn
+          Federated = var.oidc_provider_arn
         }
         Action = "sts:AssumeRoleWithWebIdentity"
         Condition = {
           StringEquals = {
-            "${data.aws_iam_openid_connect_provider.eks.url}:aud" = "sts.amazonaws.com"
-            "${data.aws_iam_openid_connect_provider.eks.url}:sub" = local.service_account_subject
+            "${trimprefix(var.cluster_oidc_issuer_url, "https://")}:aud" = "sts.amazonaws.com"
+            "${trimprefix(var.cluster_oidc_issuer_url, "https://")}:sub" = local.service_account_subject
           }
         }
       }
