@@ -97,22 +97,16 @@ variable "create_assume_role_policy" {
 # ============================================================================
 
 variable "cluster_service_accounts" {
-  description = "Map of cluster names to service accounts that can assume this role. Each service account must have 'namespace' and 'name' attributes."
-  type = map(list(object({
-    namespace = string
-    name      = string
-  })))
+  description = "Map of cluster names to OIDC provider ARN and service accounts from the caller"
+  type = map(object({
+    oidc_provider_arn = string
+    service_accounts = list(object({
+      namespace = string
+      name      = string
+    }))
+  }))
   default = {}
-  
-  # Example:
-  # {
-  #   "dev-eks-cluster" = [
-  #     { namespace = "argocd", name = "argocd-application-controller" },
-  #     { namespace = "argocd", name = "argocd-server" }
-  #   ]
-  # }
 }
-
 
 variable "additional_assume_role_statements" {
   description = "Additional IAM policy statements to add to the role's assume role policy"

@@ -77,3 +77,12 @@ variable "common_tags" {
   type        = map(string)
   default     = {}
 }
+
+variable "oidc_provider_arn" {
+  description = "OIDC provider ARN from EKS outputs"
+  type        = string
+}
+variable "cluster_oidc_issuer_url" {
+  description = "OIDC issuer URL from EKS outputs"
+  type        = string
+}
