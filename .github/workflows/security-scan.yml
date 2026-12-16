@@ -85,7 +85,7 @@ jobs:
           persist-credentials: false
 
       - name: Run Checkov on changed directories
-        uses: bridgecrewio/checkov-action@fbad74212186c2f7e34d7c9ca11520926da12d14 # master
+        uses: bridgecrewio/checkov-action@fbad74212186c2f7e34d7c9ca11520926da12d14 # v12.3150.0
         id: checkov
         with:
           directory: terraform/
