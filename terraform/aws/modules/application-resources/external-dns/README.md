@@ -30,7 +30,6 @@ This module creates AWS IAM resources only. Deploy the controller and its servic
 
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
-| <a name="input_oidc_provider_arn"></a> oidc_provider_arn | OIDC provider ARN from EKS outputs | `string` | n/a | yes |
 | <a name="input_aws_zone_type"></a> [aws\_zone\_type](#input\_aws\_zone\_type) | Which zone type external-dns should manage records in (public, private, or empty for both) | `string` | `"public"` | no |
 | <a name="input_common_tags"></a> [common\_tags](#input\_common\_tags) | Common tags to apply to all resources | `map(string)` | `{}` | no |
 | <a name="input_domain_filters"></a> [domain\_filters](#input\_domain\_filters) | List of domains external-dns is allowed to manage records for (--domain-filter) | `list(string)` | `[]` | no |
@@ -39,6 +38,7 @@ This module creates AWS IAM resources only. Deploy the controller and its servic
 | <a name="input_external_dns_hosted_zone_arns"></a> [external\_dns\_hosted\_zone\_arns](#input\_external\_dns\_hosted\_zone\_arns) | List of Route53 hosted zone ARNs external-dns is allowed to manage records in | `list(string)` | n/a | yes |
 | <a name="input_external_dns_namespace"></a> [external\_dns\_namespace](#input\_external\_dns\_namespace) | Namespace external-dns is installed on | `string` | `"kube-system"` | no |
 | <a name="input_external_dns_service_account_name"></a> [external\_dns\_service\_account\_name](#input\_external\_dns\_service\_account\_name) | Service Account Name of external-dns | `string` | `"external-dns-sa"` | no |
+| <a name="input_oidc_provider_arn"></a> [oidc\_provider\_arn](#input\_oidc\_provider\_arn) | OIDC provider ARN from the EKS module outputs | `string` | n/a | yes |
 | <a name="input_project_name"></a> [project\_name](#input\_project\_name) | Project name for resource naming and tagging | `string` | n/a | yes |
 | <a name="input_region"></a> [region](#input\_region) | AWS region | `string` | n/a | yes |
 
