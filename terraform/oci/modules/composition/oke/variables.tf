@@ -258,6 +258,11 @@ variable "node_pools" {
     min_size          = optional(number)
     max_size          = optional(number)
 
+    # Adopt an existing pool into external size management independently of
+    # changing its autoscaler discovery labels and tags. Defaults to the
+    # existing enable_autoscaler behavior when omitted.
+    ignore_initial_pool_size = optional(bool)
+
     boot_volume_size_in_gbs = optional(number, 50)
 
     # image_type "oke" lets Oracle resolve the current OKE image for the shape

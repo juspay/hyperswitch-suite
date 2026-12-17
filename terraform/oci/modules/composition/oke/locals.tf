@@ -104,7 +104,7 @@ locals {
 
       size                     = pool.size
       allow_autoscaler         = pool.enable_autoscaler
-      ignore_initial_pool_size = pool.enable_autoscaler
+      ignore_initial_pool_size = coalesce(pool.ignore_initial_pool_size, pool.enable_autoscaler)
 
       boot_volume_size = pool.boot_volume_size_in_gbs
       image_type       = pool.image_type
