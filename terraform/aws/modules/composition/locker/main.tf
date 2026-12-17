@@ -304,7 +304,7 @@ module "locker_instance" {
   count = var.instance_count
 
   source  = "terraform-aws-modules/ec2-instance/aws"
-  version = "~> 6.1.5"
+  version = "6.1.5"
 
   name = "${local.name_prefix}-instance-${count.index}"
 
