@@ -11,9 +11,9 @@ module "external_dns_irsa" {
   external_dns_hosted_zone_arns = var.external_dns_hosted_zone_arns
 
   oidc_providers = {
-    main = {
-      provider_arn               = var.oidc_provider_arn
-      namespace_service_accounts = ["${var.external_dns_namespace}:${var.external_dns_service_account_name}"]
+    for cluster_name, cluster in var.cluster_service_accounts : cluster_name => {
+      provider_arn               = cluster.oidc_provider_arn
+      namespace_service_accounts = [for sa in cluster.service_accounts : "${sa.namespace}:${sa.name}"]
     }
   }
 }

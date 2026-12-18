@@ -10,9 +10,9 @@ module "aws_load_balancer_controller_irsa" {
   attach_load_balancer_controller_policy = true
 
   oidc_providers = {
-    main = {
-      provider_arn               = var.oidc_provider_arn
-      namespace_service_accounts = ["${var.alb_controller_namespace}:${var.alb_controller_service_account_name}"]
+    for cluster_name, cluster in var.cluster_service_accounts : cluster_name => {
+      provider_arn               = cluster.oidc_provider_arn
+      namespace_service_accounts = [for sa in cluster.service_accounts : "${sa.namespace}:${sa.name}"]
     }
   }
 }

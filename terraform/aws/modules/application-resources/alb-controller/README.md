@@ -30,14 +30,10 @@ This module creates AWS IAM resources only. Deploy the controller and its servic
 
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
-| <a name="input_alb_controller_namespace"></a> [alb\_controller\_namespace](#input\_alb\_controller\_namespace) | Namespace ALB Controller is installed on | `string` | `"kube-system"` | no |
-| <a name="input_alb_controller_service_account_name"></a> [alb\_controller\_service\_account\_name](#input\_alb\_controller\_service\_account\_name) | Service Account Name of ALB Controller | `string` | `"aws-load-balancer-controller-sa"` | no |
+| <a name="input_cluster_service_accounts"></a> cluster_service_accounts | Cluster names mapped to OIDC provider ARN and service accounts | `map(object({ oidc_provider_arn = string, service_accounts = list(object({ namespace = string, name = string })) }))` | n/a | yes |
 | <a name="input_common_tags"></a> [common\_tags](#input\_common\_tags) | Common tags to apply to all resources | `map(string)` | `{}` | no |
-| <a name="input_eks_cluster_name"></a> [eks\_cluster\_name](#input\_eks\_cluster\_name) | Name of the EKS cluster | `string` | n/a | yes |
 | <a name="input_environment"></a> [environment](#input\_environment) | Environment name (e.g., sandbox, dev, prod) | `string` | n/a | yes |
-| <a name="input_oidc_provider_arn"></a> [oidc\_provider\_arn](#input\_oidc\_provider\_arn) | OIDC provider ARN from the EKS module outputs | `string` | n/a | yes |
 | <a name="input_project_name"></a> [project\_name](#input\_project\_name) | Project name for resource naming and tagging | `string` | n/a | yes |
-| <a name="input_region"></a> [region](#input\_region) | AWS region | `string` | n/a | yes |
 
 ## Outputs
 
@@ -46,3 +42,20 @@ This module creates AWS IAM resources only. Deploy the controller and its servic
 | <a name="output_alb_controller_role_arn"></a> [alb\_controller\_role\_arn](#output\_alb\_controller\_role\_arn) | The ARN of the AWS Load Balancer Controller IAM role |
 | <a name="output_region"></a> [region](#output\_region) | AWS region where resources are created |
 <!-- END_TF_DOCS -->
+
+## Cluster service accounts
+
+This release replaces single-cluster OIDC and service-account inputs with an explicit map. There are no EKS/OIDC lookup data sources. IAM resource addresses and naming are unchanged.
+
+```hcl
+cluster_service_accounts = {
+  prod-management-cluster-01 = {
+    oidc_provider_arn = dependency.eks.outputs.oidc_provider_arn
+    service_accounts = [
+      { namespace = "kube-system", name = "aws-load-balancer-controller-sa" }
+    ]
+  }
+}
+```
+
+Add another map entry to trust another cluster on the same role. Each statement keeps its OIDC provider and service-account subjects together.

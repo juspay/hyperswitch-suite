@@ -31,29 +31,51 @@ No modules.
 
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
+| <a name="input_cluster_service_accounts"></a> cluster_service_accounts | Cluster names mapped to OIDC provider ARN and service accounts | `map(object({ oidc_provider_arn = string, service_accounts = list(object({ namespace = string, name = string })) }))` | n/a | yes |
+| <a name="input_additional_scaling_cluster_names"></a> additional_scaling_cluster_names | Scaling-only clusters; does not grant role trust | `set(string)` | `[]` | no |
+| <a name="input_policy_description"></a> policy_description | Preserve an existing IAM policy description during import | `string` | `null` | no |
 | <a name="input_additional_policy_arns"></a> [additional\_policy\_arns](#input\_additional\_policy\_arns) | Additional IAM policy ARNs to attach to the role | `list(string)` | `[]` | no |
-| <a name="input_cluster_oidc_issuer_url"></a> [cluster\_oidc\_issuer\_url](#input\_cluster\_oidc\_issuer\_url) | OIDC issuer URL from EKS outputs | `string` | n/a | yes |
 | <a name="input_common_tags"></a> [common\_tags](#input\_common\_tags) | Common tags to apply to all resources | `map(string)` | `{}` | no |
-| <a name="input_eks_cluster_name"></a> [eks\_cluster\_name](#input\_eks\_cluster\_name) | Name of the EKS cluster the Cluster Autoscaler scales | `string` | n/a | yes |
 | <a name="input_environment"></a> [environment](#input\_environment) | Environment name (e.g., sandbox, integ, prod) | `string` | n/a | yes |
 | <a name="input_max_session_duration"></a> [max\_session\_duration](#input\_max\_session\_duration) | Maximum session duration (in seconds) for the IAM role | `number` | `3600` | no |
-| <a name="input_namespace"></a> [namespace](#input\_namespace) | Namespace the Cluster Autoscaler is deployed into | `string` | `"kube-system"` | no |
-| <a name="input_oidc_provider_arn"></a> [oidc\_provider\_arn](#input\_oidc\_provider\_arn) | OIDC provider ARN from EKS outputs | `string` | n/a | yes |
 | <a name="input_project_name"></a> [project\_name](#input\_project\_name) | Project name for resource naming and tagging | `string` | n/a | yes |
-| <a name="input_region"></a> [region](#input\_region) | AWS region | `string` | n/a | yes |
 | <a name="input_role_description"></a> [role\_description](#input\_role\_description) | Description of the IAM role | `string` | `"IAM role for the Cluster Autoscaler (IRSA)"` | no |
 | <a name="input_role_name"></a> [role\_name](#input\_role\_name) | Name of the IAM role. Defaults to <environment>-<project\_name>-cluster-autoscaler when null. | `string` | `null` | no |
 | <a name="input_role_path"></a> [role\_path](#input\_role\_path) | Path for the IAM role and policy | `string` | `"/"` | no |
-| <a name="input_service_account_name"></a> [service\_account\_name](#input\_service\_account\_name) | Name of the Cluster Autoscaler service account the IAM role is scoped to. Must match the service account created by the Helm chart deployed via ArgoCD. | `string` | `"cluster-autoscaler"` | no |
 
 ## Outputs
 
 | Name | Description |
 |------|-------------|
-| <a name="output_namespace"></a> [namespace](#output\_namespace) | Namespace the Cluster Autoscaler is deployed into |
+| <a name="output_cluster_service_accounts"></a> cluster_service_accounts | Map of OIDC providers and authorized service accounts |
 | <a name="output_policy_arn"></a> [policy\_arn](#output\_policy\_arn) | ARN of the Cluster Autoscaler IAM policy |
 | <a name="output_region"></a> [region](#output\_region) | AWS region where resources are created |
 | <a name="output_role_arn"></a> [role\_arn](#output\_role\_arn) | ARN of the Cluster Autoscaler IAM role, consumed by the Helm chart service account annotation |
 | <a name="output_role_name"></a> [role\_name](#output\_role\_name) | Name of the Cluster Autoscaler IAM role |
-| <a name="output_service_account_name"></a> [service\_account\_name](#output\_service\_account\_name) | Name of the service account the IAM role is scoped to |
 <!-- END_TF_DOCS -->
+
+## Cluster service accounts
+
+This release replaces single-cluster OIDC and service-account inputs with an explicit map. There are no EKS/OIDC lookup data sources. IAM resource addresses and naming are unchanged.
+
+```hcl
+cluster_service_accounts = {
+  prod-management-cluster-01 = {
+    oidc_provider_arn = dependency.eks.outputs.oidc_provider_arn
+    service_accounts = [
+      { namespace = "kube-system", name = "cluster-autoscaler" }
+    ]
+  }
+}
+```
+
+Add another map entry to trust another cluster on the same role. Each statement keeps its OIDC provider and service-account subjects together.
+
+For separate roles sharing the same policy, put only the new cluster in `cluster_service_accounts` and list the old cluster under `additional_scaling_cluster_names`. This expands scaling permissions without expanding role trust. When importing an existing policy, set `policy_description` to its current description to avoid replacement. The scalar `namespace` and `service_account_name` outputs are replaced by `cluster_service_accounts`.
+
+Example for the existing US policy handoff:
+
+```hcl
+additional_scaling_cluster_names = [dependency.legacy_eks.outputs.cluster_name]
+policy_description = "Permissions for the Cluster Autoscaler to scale node groups of prd-management-cluster-01"
+```

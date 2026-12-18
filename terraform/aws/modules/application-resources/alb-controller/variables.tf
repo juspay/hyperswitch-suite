@@ -1,11 +1,6 @@
 # ============================================================================
 # Environment & Project Configuration
 # ============================================================================
-variable "region" {
-  description = "AWS region"
-  type        = string
-}
-
 variable "environment" {
   description = "Environment name (e.g., sandbox, dev, prod)"
   type        = string
@@ -14,23 +9,6 @@ variable "environment" {
 variable "project_name" {
   description = "Project name for resource naming and tagging"
   type        = string
-}
-
-variable "eks_cluster_name" {
-  description = "Name of the EKS cluster"
-  type        = string
-}
-
-variable "alb_controller_namespace" {
-  description = "Namespace ALB Controller is installed on"
-  type        = string
-  default     = "kube-system"
-}
-
-variable "alb_controller_service_account_name" {
-  description = "Service Account Name of ALB Controller"
-  type        = string
-  default     = "aws-load-balancer-controller-sa"
 }
 
 # ============================================================================
@@ -43,7 +21,20 @@ variable "common_tags" {
 }
 
 # EKS outputs are supplied by the caller; no cluster/OIDC lookups are needed.
-variable "oidc_provider_arn" {
-  description = "OIDC provider ARN from the EKS module outputs"
-  type        = string
+
+variable "cluster_service_accounts" {
+  description = "Map of cluster names to OIDC provider ARN and service accounts. Pass OIDC ARNs directly from EKS outputs."
+  type = map(object({
+    oidc_provider_arn = string
+    service_accounts = list(object({
+      namespace = string
+      name      = string
+    }))
+  }))
+  validation {
+    condition = length(var.cluster_service_accounts) > 0 && alltrue([
+      for cluster in values(var.cluster_service_accounts) : length(cluster.service_accounts) > 0
+    ])
+    error_message = "Provide at least one cluster and at least one service account per cluster."
+  }
 }
