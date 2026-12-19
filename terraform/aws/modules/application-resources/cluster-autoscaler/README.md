@@ -31,13 +31,13 @@ No modules.
 
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
-| <a name="input_cluster_service_accounts"></a> cluster_service_accounts | Cluster names mapped to OIDC provider ARN and service accounts | `map(object({ oidc_provider_arn = string, service_accounts = list(object({ namespace = string, name = string })) }))` | n/a | yes |
-| <a name="input_additional_scaling_cluster_names"></a> additional_scaling_cluster_names | Scaling-only clusters; does not grant role trust | `set(string)` | `[]` | no |
-| <a name="input_policy_description"></a> policy_description | Preserve an existing IAM policy description during import | `string` | `null` | no |
 | <a name="input_additional_policy_arns"></a> [additional\_policy\_arns](#input\_additional\_policy\_arns) | Additional IAM policy ARNs to attach to the role | `list(string)` | `[]` | no |
+| <a name="input_additional_scaling_cluster_names"></a> [additional\_scaling\_cluster\_names](#input\_additional\_scaling\_cluster\_names) | Other clusters whose ASG tags the shared policy permits, without granting them role trust | `set(string)` | `[]` | no |
+| <a name="input_cluster_service_accounts"></a> [cluster\_service\_accounts](#input\_cluster\_service\_accounts) | Map of cluster names to OIDC provider ARN and service accounts. Pass OIDC ARNs directly from EKS outputs. | <pre>map(object({<br/>    oidc_provider_arn = string<br/>    service_accounts = list(object({<br/>      namespace = string<br/>      name      = string<br/>    }))<br/>  }))</pre> | n/a | yes |
 | <a name="input_common_tags"></a> [common\_tags](#input\_common\_tags) | Common tags to apply to all resources | `map(string)` | `{}` | no |
 | <a name="input_environment"></a> [environment](#input\_environment) | Environment name (e.g., sandbox, integ, prod) | `string` | n/a | yes |
 | <a name="input_max_session_duration"></a> [max\_session\_duration](#input\_max\_session\_duration) | Maximum session duration (in seconds) for the IAM role | `number` | `3600` | no |
+| <a name="input_policy_description"></a> [policy\_description](#input\_policy\_description) | Existing policy description to preserve during imports; IAM policy description changes force replacement | `string` | `null` | no |
 | <a name="input_project_name"></a> [project\_name](#input\_project\_name) | Project name for resource naming and tagging | `string` | n/a | yes |
 | <a name="input_role_description"></a> [role\_description](#input\_role\_description) | Description of the IAM role | `string` | `"IAM role for the Cluster Autoscaler (IRSA)"` | no |
 | <a name="input_role_name"></a> [role\_name](#input\_role\_name) | Name of the IAM role. Defaults to <environment>-<project\_name>-cluster-autoscaler when null. | `string` | `null` | no |
@@ -47,7 +47,7 @@ No modules.
 
 | Name | Description |
 |------|-------------|
-| <a name="output_cluster_service_accounts"></a> cluster_service_accounts | Map of OIDC providers and authorized service accounts |
+| <a name="output_cluster_service_accounts"></a> [cluster\_service\_accounts](#output\_cluster\_service\_accounts) | Cluster map of OIDC providers and authorized service accounts |
 | <a name="output_policy_arn"></a> [policy\_arn](#output\_policy\_arn) | ARN of the Cluster Autoscaler IAM policy |
 | <a name="output_region"></a> [region](#output\_region) | AWS region where resources are created |
 | <a name="output_role_arn"></a> [role\_arn](#output\_role\_arn) | ARN of the Cluster Autoscaler IAM role, consumed by the Helm chart service account annotation |
