@@ -13,16 +13,16 @@ resource "aws_iam_role" "this" {
   assume_role_policy = jsonencode({
     Version = "2012-10-17"
     Statement = [
-      {
+      for cluster_name, cluster in var.cluster_service_accounts : {
         Effect = "Allow"
         Principal = {
-          Federated = var.oidc_provider_arn
+          Federated = cluster.oidc_provider_arn
         }
         Action = "sts:AssumeRoleWithWebIdentity"
         Condition = {
           StringEquals = {
-            "${trimprefix(var.cluster_oidc_issuer_url, "https://")}:aud" = "sts.amazonaws.com"
-            "${trimprefix(var.cluster_oidc_issuer_url, "https://")}:sub" = local.service_account_subject
+            "${split(":oidc-provider/", cluster.oidc_provider_arn)[1]}:aud" = "sts.amazonaws.com"
+            "${split(":oidc-provider/", cluster.oidc_provider_arn)[1]}:sub" = [for sa in cluster.service_accounts : "system:serviceaccount:${sa.namespace}:${sa.name}"]
           }
         }
       }
@@ -56,27 +56,28 @@ data "aws_iam_policy_document" "cluster_autoscaler" {
     resources = ["*"]
   }
 
-  statement {
-    sid    = "ClusterAutoscalerScaling"
-    effect = "Allow"
-    actions = [
-      "autoscaling:SetDesiredCapacity",
-      "autoscaling:TerminateInstanceInAutoScalingGroup",
-      "autoscaling:UpdateAutoScalingGroup"
-    ]
-    resources = ["*"]
-
-    condition {
-      test     = "StringEquals"
-      variable = "autoscaling:ResourceTag/k8s.io/cluster-autoscaler/${var.eks_cluster_name}"
-      values   = ["owned"]
+  dynamic "statement" {
+    for_each = local.scaling_cluster_names
+    content {
+      effect = "Allow"
+      actions = [
+        "autoscaling:SetDesiredCapacity",
+        "autoscaling:TerminateInstanceInAutoScalingGroup",
+        "autoscaling:UpdateAutoScalingGroup"
+      ]
+      resources = ["*"]
+      condition {
+        test     = "StringEquals"
+        variable = "autoscaling:ResourceTag/k8s.io/cluster-autoscaler/${statement.value}"
+        values   = ["owned"]
+      }
     }
   }
 }
 
 resource "aws_iam_policy" "cluster_autoscaler" {
   name        = "${local.name_prefix}-policy"
-  description = "Permissions for the Cluster Autoscaler to scale node groups of ${var.eks_cluster_name}"
+  description = coalesce(var.policy_description, "Permissions for the Cluster Autoscaler to scale node groups of ${join(", ", sort(tolist(local.scaling_cluster_names)))}")
   path        = var.role_path
   policy      = data.aws_iam_policy_document.cluster_autoscaler.json
 

@@ -2,11 +2,6 @@
 # Environment & Project Configuration
 # ============================================================================
 
-variable "region" {
-  description = "AWS region"
-  type        = string
-}
-
 variable "environment" {
   description = "Environment name (e.g., sandbox, dev, prod)"
   type        = string
@@ -43,37 +38,6 @@ variable "max_session_duration" {
   description = "Maximum session duration in seconds for the role"
   type        = number
   default     = 3600
-}
-
-# ============================================================================
-# Trust Policy Configuration
-# ============================================================================
-
-variable "aws_account_id" {
-  description = "AWS Account ID where the role is created"
-  type        = string
-}
-
-variable "argocd_namespace" {
-  description = "Kubernetes namespace where ArgoCD is deployed"
-  type        = string
-  default     = "argocd"
-}
-
-variable "argocd_service_accounts" {
-  description = "List of ArgoCD service accounts that can assume this role"
-  type        = list(string)
-  default = [
-    "argocd-application-controller",
-    "argocd-applicationset-controller",
-    "argocd-server"
-  ]
-}
-
-variable "oidc_audience" {
-  description = "Audience for OIDC token validation"
-  type        = string
-  default     = "sts.amazonaws.com"
 }
 
 # ============================================================================

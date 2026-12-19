@@ -1,11 +1,6 @@
 # ============================================================================
 # Environment & Project Configuration
 # ============================================================================
-variable "region" {
-  description = "AWS region"
-  type        = string
-}
-
 variable "environment" {
   description = "Environment name (e.g., sandbox, dev, prod)"
   type        = string
@@ -16,26 +11,9 @@ variable "project_name" {
   type        = string
 }
 
-variable "eks_cluster_name" {
-  description = "Name of the EKS cluster"
-  type        = string
-}
-
 variable "external_dns_hosted_zone_arns" {
   description = "List of Route53 hosted zone ARNs external-dns is allowed to manage records in"
   type        = list(string)
-}
-
-variable "external_dns_namespace" {
-  description = "Namespace external-dns is installed on"
-  type        = string
-  default     = "kube-system"
-}
-
-variable "external_dns_service_account_name" {
-  description = "Service Account Name of external-dns"
-  type        = string
-  default     = "external-dns-sa"
 }
 
 variable "domain_filters" {
@@ -60,7 +38,20 @@ variable "common_tags" {
 }
 
 # EKS outputs are supplied by the caller; no cluster/OIDC lookups are needed.
-variable "oidc_provider_arn" {
-  description = "OIDC provider ARN from the EKS module outputs"
-  type        = string
+
+variable "cluster_service_accounts" {
+  description = "Map of cluster names to OIDC provider ARN and service accounts. Pass OIDC ARNs directly from EKS outputs."
+  type = map(object({
+    oidc_provider_arn = string
+    service_accounts = list(object({
+      namespace = string
+      name      = string
+    }))
+  }))
+  validation {
+    condition = length(var.cluster_service_accounts) > 0 && alltrue([
+      for cluster in values(var.cluster_service_accounts) : length(cluster.service_accounts) > 0
+    ])
+    error_message = "Provide at least one cluster and at least one service account per cluster."
+  }
 }
