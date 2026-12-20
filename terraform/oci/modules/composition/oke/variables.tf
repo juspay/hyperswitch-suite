@@ -270,6 +270,9 @@ variable "node_pools" {
     image_type = optional(string, "oke")
     image_id   = optional(string)
 
+    # One-based availability-domain numbers. Empty uses all regional ADs.
+    placement_ads = optional(set(number), [])
+
     # Fault domain NAMES, not availability domains and not ordinals. EMPTY IS
     # THE INTENDED VALUE: it resolves to every fault domain the region actually
     # publishes, via data.oci_identity_fault_domains. Set it only to pin a pool
