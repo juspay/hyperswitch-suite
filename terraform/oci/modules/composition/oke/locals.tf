@@ -125,8 +125,8 @@ locals {
       kubernetes_version = coalesce(pool.kubernetes_version, var.kubernetes_version)
       volume_kms_key_id  = pool.volume_kms_key_id != null ? pool.volume_kms_key_id : var.worker_volume_kms_key_id
 
-      freeform_tags = local.common_freeform_tags
-      }, pool.create_nsg || length(pool.pod_nsg_ids) > 0 ? {
+      freeform_tags                                       = local.common_freeform_tags
+      }, length(pool.placement_ads) > 0 ? { placement_ads = pool.placement_ads } : {}, pool.create_nsg || length(pool.pod_nsg_ids) > 0 ? {
       pod_nsg_ids = distinct(concat(
         [module.oke.pod_nsg_id],
         var.additional_pod_nsg_ids,
