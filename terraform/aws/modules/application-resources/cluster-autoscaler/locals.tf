@@ -11,7 +11,7 @@ locals {
     var.common_tags
   )
 
-  role_name = coalesce(var.role_name, "${local.name_prefix}")
+  role_name = coalesce(var.role_name, local.name_prefix)
 
 }
 
