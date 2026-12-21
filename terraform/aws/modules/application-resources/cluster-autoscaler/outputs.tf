@@ -17,17 +17,12 @@ output "policy_arn" {
   value       = aws_iam_policy.cluster_autoscaler.arn
 }
 
-output "service_account_name" {
-  description = "Name of the service account the IAM role is scoped to"
-  value       = var.service_account_name
-}
-
-output "namespace" {
-  description = "Namespace the Cluster Autoscaler is deployed into"
-  value       = var.namespace
-}
-
 output "region" {
   description = "AWS region where resources are created"
   value       = data.aws_region.current.region
+}
+
+output "cluster_service_accounts" {
+  description = "Cluster map of OIDC providers and authorized service accounts"
+  value       = var.cluster_service_accounts
 }

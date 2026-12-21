@@ -1,11 +1,6 @@
 # ============================================================================
 # Environment & Project Configuration
 # ============================================================================
-variable "region" {
-  description = "AWS region"
-  type        = string
-}
-
 variable "environment" {
   description = "Environment name (e.g., sandbox, integ, prod)"
   type        = string
@@ -16,26 +11,9 @@ variable "project_name" {
   type        = string
 }
 
-variable "eks_cluster_name" {
-  description = "Name of the EKS cluster the Cluster Autoscaler scales"
-  type        = string
-}
-
 # ============================================================================
 # Service Account Configuration
 # ============================================================================
-variable "namespace" {
-  description = "Namespace the Cluster Autoscaler is deployed into"
-  type        = string
-  default     = "kube-system"
-}
-
-variable "service_account_name" {
-  description = "Name of the Cluster Autoscaler service account the IAM role is scoped to. Must match the service account created by the Helm chart deployed via ArgoCD."
-  type        = string
-  default     = "cluster-autoscaler"
-}
-
 # ============================================================================
 # IAM Role Configuration
 # ============================================================================
@@ -78,11 +56,31 @@ variable "common_tags" {
   default     = {}
 }
 
-variable "oidc_provider_arn" {
-  description = "OIDC provider ARN from EKS outputs"
-  type        = string
+variable "cluster_service_accounts" {
+  description = "Map of cluster names to OIDC provider ARN and service accounts. Pass OIDC ARNs directly from EKS outputs."
+  type = map(object({
+    oidc_provider_arn = string
+    service_accounts = list(object({
+      namespace = string
+      name      = string
+    }))
+  }))
+  validation {
+    condition = length(var.cluster_service_accounts) > 0 && alltrue([
+      for cluster in values(var.cluster_service_accounts) : length(cluster.service_accounts) > 0
+    ])
+    error_message = "Provide at least one cluster and at least one service account per cluster."
+  }
 }
-variable "cluster_oidc_issuer_url" {
-  description = "OIDC issuer URL from EKS outputs"
+
+variable "additional_scaling_cluster_names" {
+  description = "Other clusters whose ASG tags the shared policy permits, without granting them role trust"
+  type        = set(string)
+  default     = []
+}
+
+variable "policy_description" {
+  description = "Existing policy description to preserve during imports; IAM policy description changes force replacement"
   type        = string
+  default     = null
 }

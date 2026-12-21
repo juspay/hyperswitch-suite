@@ -54,24 +54,6 @@ variable "aws_account_id" {
   type        = string
 }
 
-variable "external_secrets_namespace" {
-  description = "Kubernetes namespace where External Secrets Operator is deployed"
-  type        = string
-  default     = "external-secrets-operator"
-}
-
-variable "external_secrets_service_account" {
-  description = "Service account name for External Secrets Operator"
-  type        = string
-  default     = "external-secrets-sa"
-}
-
-variable "oidc_audience" {
-  description = "Audience for OIDC token validation"
-  type        = string
-  default     = "sts.amazonaws.com"
-}
-
 # ============================================================================
 # OIDC and Service Account Configuration
 # ============================================================================
