@@ -184,11 +184,10 @@ module "eks" {
 
   node_security_group_allow_all_egress = var.node_security_group_allow_all_egress
 
-  # Node security group - allow workers to reach same-region S3 through the
-  # gateway VPC endpoint (image layers, config, log shipping). Kept explicit
-  # so S3 access survives even if the recommended allow-all egress rule is
-  # disabled through node_security_group_allow_all_egress.
-  node_security_group_additional_rules = {
+  # Keep bootstrap egress alongside the API rule: S3 via its gateway endpoint,
+  # and optional HTTPS to interface endpoints when allow-all egress is disabled.
+  # custom_nodes already depends on module.eks, including these SG rules.
+  node_security_group_additional_rules = merge({
     egress_cluster_api = {
       description                   = "Allow HTTPS to EKS cluster API"
       protocol                      = "tcp"
@@ -205,7 +204,16 @@ module "eks" {
       type            = "egress"
       prefix_list_ids = [data.aws_prefix_list.s3.id]
     }
-  }
+    }, var.vpc_endpoint_security_group_id != null && !var.node_security_group_allow_all_egress ? {
+    egress_vpc_endpoints = {
+      description              = "Allow HTTPS to VPC interface endpoints"
+      protocol                 = "tcp"
+      from_port                = 443
+      to_port                  = 443
+      type                     = "egress"
+      source_security_group_id = var.vpc_endpoint_security_group_id
+    }
+  } : {})
 
   # EKS Cluster access entries for IAM principals
   access_entries = merge(
