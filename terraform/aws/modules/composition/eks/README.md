@@ -95,6 +95,7 @@
 | <a name="input_ssh_public_key"></a> [ssh\_public\_key](#input\_ssh\_public\_key) | Public key material for creating SSH key pair. If not provided when create\_ssh\_key=true, a new key will be auto-generated and stored in SSM. | `string` | `null` | no |
 | <a name="input_subnet_ids"></a> [subnet\_ids](#input\_subnet\_ids) | Subnet IDs for the EKS cluster | `list(string)` | n/a | yes |
 | <a name="input_tags"></a> [tags](#input\_tags) | Tags to apply to all resources | `map(string)` | `{}` | no |
+| <a name="input_vpc_endpoint_security_group_id"></a> [vpc\_endpoint\_security\_group\_id](#input\_vpc\_endpoint\_security\_group\_id) | Optional interface endpoint security group. When supplied and node allow-all egress is disabled, allow node HTTPS egress to it before managed nodes launch. The endpoint security group must separately allow HTTPS ingress from the nodes. | `string` | `null` | no |
 | <a name="input_vpc_id"></a> [vpc\_id](#input\_vpc\_id) | VPC ID where the cluster will be created | `string` | n/a | yes |
 | <a name="input_vpn_cidr_blocks"></a> [vpn\_cidr\_blocks](#input\_vpn\_cidr\_blocks) | CIDR blocks for VPN access to EKS cluster (e.g., ['10.8.0.0/16']) | `list(string)` | `[]` | no |
 

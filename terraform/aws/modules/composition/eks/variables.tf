@@ -34,6 +34,12 @@ variable "node_security_group_allow_all_egress" {
   nullable    = false
 }
 
+variable "vpc_endpoint_security_group_id" {
+  description = "Optional interface endpoint security group. When supplied and node allow-all egress is disabled, allow node HTTPS egress to it before managed nodes launch. The endpoint security group must separately allow HTTPS ingress from the nodes."
+  type        = string
+  default     = null
+}
+
 variable "cluster_endpoint_public_access" {
   description = "Enable public API server endpoint"
   type        = bool
