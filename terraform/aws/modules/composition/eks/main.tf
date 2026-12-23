@@ -180,6 +180,14 @@ module "eks" {
       type        = "ingress"
       cidr_blocks = var.vpn_cidr_blocks
     }
+    egress_nodes = {
+      description                = "Allow all traffic to EKS nodes"
+      protocol                   = "-1"
+      from_port                  = 0
+      to_port                    = 0
+      type                       = "egress"
+      source_node_security_group = true
+    }
   }
 
   node_security_group_allow_all_egress = var.node_security_group_allow_all_egress
@@ -203,6 +211,14 @@ module "eks" {
       to_port         = 443
       type            = "egress"
       prefix_list_ids = [data.aws_prefix_list.s3.id]
+    }
+    ingress_cluster_all = {
+      description                   = "Allow all traffic from EKS cluster security group"
+      protocol                      = "-1"
+      from_port                     = 0
+      to_port                       = 0
+      type                          = "ingress"
+      source_cluster_security_group = true
     }
     }, var.vpc_endpoint_security_group_id != null && !var.node_security_group_allow_all_egress ? {
     egress_vpc_endpoints = {
