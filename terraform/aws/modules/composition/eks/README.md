@@ -1,3 +1,9 @@
+## Cluster-to-node rule ownership
+
+The module manages all-protocol cluster-SG egress to the node SG and matching node-SG ingress before nodes and add-ons start. Both SG attachments and existing launch-template rollout behavior remain unchanged; SG separation is deferred.
+
+If another state already manages these same rules, transfer their state ownership when upgrading. Do not create duplicate rules or destroy the existing connectivity during the handoff.
+
 <!-- BEGIN_TF_DOCS -->
 ## Requirements
 
