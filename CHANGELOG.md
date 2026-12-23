@@ -2,6 +2,368 @@
 
 All notable changes to Hyperswitch will be documented here.
 
+## Hyperswitch Suite v1.26
+
+### [Hyperswitch App Server v1.132.1 (2026-12-22)](https://github.com/juspay/hyperswitch/releases/tag/v1.132.1)
+
+#### Docker Images
+
+- `v1.132.1` (with AWS SES support): `docker pull docker.juspay.io/juspaydotin/hyperswitch-router:v1.132.1`
+- `v1.132.1-standalone` (without AWS SES support): `docker pull docker.juspay.io/juspaydotin/hyperswitch-router:v1.132.1-standalone`
+
+#### Features
+
+- Added encrypted connector payloads to the vault proxy and support for XML and form-encoded requests. ([#15329](https://github.com/juspay/hyperswitch/pull/15329), [#15430](https://github.com/juspay/hyperswitch/pull/15430), [#15164](https://github.com/juspay/hyperswitch/pull/15164), [#15597](https://github.com/juspay/hyperswitch/pull/15597))
+- Added merchant controls, card enrollment, and a credentials API for agentic payments. ([#15697](https://github.com/juspay/hyperswitch/pull/15697), [#15782](https://github.com/juspay/hyperswitch/pull/15782))
+- Added Payhound through UCS, Paysafe payouts, and local bank transfers and Chilean payouts through Eron (formerly D24). ([#13830](https://github.com/juspay/hyperswitch/pull/13830), [#14388](https://github.com/juspay/hyperswitch/pull/14388), [#15509](https://github.com/juspay/hyperswitch/pull/15509), [#15639](https://github.com/juspay/hyperswitch/pull/15639))
+- Added post-capture voids for Authorize.Net, refunds for Santander Pix Automático, and MOTO card payments for Cybersource. ([#15220](https://github.com/juspay/hyperswitch/pull/15220), [#15251](https://github.com/juspay/hyperswitch/pull/15251), [#15438](https://github.com/juspay/hyperswitch/pull/15438))
+- Added Klarna mandates for Stripe and Stripe Connect, Apple Pay mandate setup for Fiserv Commerce Hub, and network transaction IDs for merchant-initiated Apple Pay and Google Pay payments. ([#15290](https://github.com/juspay/hyperswitch/pull/15290), [#15279](https://github.com/juspay/hyperswitch/pull/15279), [#15719](https://github.com/juspay/hyperswitch/pull/15719))
+- Added Google Pay Direct resource linking and token decryption for v2 vaulting. Apple Pay and Google Pay payments can now use wallets stored in an external vault. ([#15334](https://github.com/juspay/hyperswitch/pull/15334), [#15397](https://github.com/juspay/hyperswitch/pull/15397), [#15611](https://github.com/juspay/hyperswitch/pull/15611))
+- Payouts can now enter `requires_review`. The `payout_review_required` webhook signals when to accept or reject a payout through the new review endpoints. ([#15370](https://github.com/juspay/hyperswitch/pull/15370), [#15371](https://github.com/juspay/hyperswitch/pull/15371), [#15664](https://github.com/juspay/hyperswitch/pull/15664))
+- Changed GoTyme payout authentication from `BodyKey` to `HeaderKey` and restricted Worldpay RAFT payments to USD. ([#15375](https://github.com/juspay/hyperswitch/pull/15375), [#15506](https://github.com/juspay/hyperswitch/pull/15506))
+- Merchants can now revoke connector mandates through the API, include surcharges in partial refunds, and configure payment links through Superposition. ([#15263](https://github.com/juspay/hyperswitch/pull/15263), [#15155](https://github.com/juspay/hyperswitch/pull/15155), [#15617](https://github.com/juspay/hyperswitch/pull/15617))
+- Added externally triggered revenue recovery, webhooks for the next retry, and merchant-specific retry statistics. Failed recovery transactions now require error details. ([#15113](https://github.com/juspay/hyperswitch/pull/15113), [#15210](https://github.com/juspay/hyperswitch/pull/15210), [#15776](https://github.com/juspay/hyperswitch/pull/15776), [#15515](https://github.com/juspay/hyperswitch/pull/15515))
+- Merchants can now restrict API keys by IP address and manage these restrictions through the API. Sign-in and password recovery now have per-email rate limits, with sign-in locked after five consecutive failures. ([#15535](https://github.com/juspay/hyperswitch/pull/15535), [#15828](https://github.com/juspay/hyperswitch/pull/15828), [#15356](https://github.com/juspay/hyperswitch/pull/15356), [#15349](https://github.com/juspay/hyperswitch/pull/15349))
+- Added token authentication for incoming webhooks, APIs to manage webhook tokens, and support for tokenized webhook URLs. ([#15650](https://github.com/juspay/hyperswitch/pull/15650), [#15663](https://github.com/juspay/hyperswitch/pull/15663), [#15673](https://github.com/juspay/hyperswitch/pull/15673))
+
+#### Bug Fixes
+
+- Fixed Checkout void statuses and payment references, Stripe webhook updates when the connector transaction ID is missing, and Worldpay XML payment synchronization. ([#15387](https://github.com/juspay/hyperswitch/pull/15387), [#15361](https://github.com/juspay/hyperswitch/pull/15361), [#15366](https://github.com/juspay/hyperswitch/pull/15366))
+- Fixed card network detection for 19-digit numbers and restored six-digit BIN lookups when more specific matches are unavailable. ([#15422](https://github.com/juspay/hyperswitch/pull/15422), [#15365](https://github.com/juspay/hyperswitch/pull/15365))
+- Validated client secrets when listing a customer's payment methods and restricted access to saved methods on unsecured payment links. ([#15718](https://github.com/juspay/hyperswitch/pull/15718), [#15566](https://github.com/juspay/hyperswitch/pull/15566))
+- Included surcharges in explicit full refunds and preserved the original mandate authorization amount for merchant-initiated payments. ([#15249](https://github.com/juspay/hyperswitch/pull/15249), [#15277](https://github.com/juspay/hyperswitch/pull/15277))
+- Updating, confirming, or fulfilling a payout now requires an existing customer. Each payout must specify a single payment method source. ([#15595](https://github.com/juspay/hyperswitch/pull/15595), [#15394](https://github.com/juspay/hyperswitch/pull/15394))
+- Preserved Level 2 and Level 3 customer and address data in UCS requests and applied Superposition settings to incoming webhooks. ([#15228](https://github.com/juspay/hyperswitch/pull/15228), [#15292](https://github.com/juspay/hyperswitch/pull/15292))
+- Corrected retry counts and stopped retries when an invoice reaches its hard-decline limit. ([#15519](https://github.com/juspay/hyperswitch/pull/15519), [#15821](https://github.com/juspay/hyperswitch/pull/15821))
+- Restricted access to payment response hash keys, rejected blank webhook verification secrets, and corrected authorization checks for payment sync, cancellation, and file routes. ([#15350](https://github.com/juspay/hyperswitch/pull/15350), [#15312](https://github.com/juspay/hyperswitch/pull/15312), [#15708](https://github.com/juspay/hyperswitch/pull/15708))
+
+#### Performance
+
+- Reduced revenue recovery processing to one gateway status map (GSM) lookup per transaction. ([#15396](https://github.com/juspay/hyperswitch/pull/15396))
+
+#### Refactors
+
+- Redacted outbound webhook URLs in logs and made the outbound URL for deep health checks configurable. ([#15644](https://github.com/juspay/hyperswitch/pull/15644), [#15592](https://github.com/juspay/hyperswitch/pull/15592))
+- Centralized account queries and duplicate-read tracking, and consolidated access to payment processor tokens during revenue recovery. ([#15227](https://github.com/juspay/hyperswitch/pull/15227), [#15675](https://github.com/juspay/hyperswitch/pull/15675))
+- Removed implicit customer creation for payouts and moved the email token expiry and internal merchant ID into user configuration. ([#15305](https://github.com/juspay/hyperswitch/pull/15305), [#15336](https://github.com/juspay/hyperswitch/pull/15336), [#15337](https://github.com/juspay/hyperswitch/pull/15337))
+
+#### Compatibility
+
+The App Server supports the following component versions.
+
+- Control Center: [v1.41.0](https://github.com/juspay/hyperswitch-control-center/releases/tag/v1.41.0)
+- Web Client: [v0.137.0](https://github.com/juspay/hyperswitch-web/releases/tag/v0.137.0)
+- WooCommerce Plugin: [v1.6.1](https://github.com/juspay/hyperswitch-woocommerce-plugin/releases/tag/v1.6.1)
+- Card Vault: [v0.9.0](https://github.com/juspay/hyperswitch-card-vault/releases/tag/v0.9.0)
+- Encryption Service: [v0.1.14](https://github.com/juspay/hyperswitch-encryption-service/releases/tag/v0.1.14)
+- Superposition: [v0.120.1](https://github.com/juspay/superposition/releases/tag/v0.120.1)
+- Hyperswitch Prism: [v0.9.0](https://github.com/juspay/hyperswitch-prism/releases/tag/v0.9.0)
+
+#### Database Migration Changes
+
+```sql
+-- DB Difference between v1.131.0 and v1.132.1
+ALTER TABLE payment_attempt ADD COLUMN IF NOT EXISTS account_information JSONB;
+
+ALTER TABLE business_profile
+    ADD COLUMN google_pay_decryption_config JSONB,
+    ADD COLUMN google_pay_decryption_config_encrypted BYTEA;
+
+ALTER TABLE merchant_account
+    ADD COLUMN google_pay_decryption_config JSONB,
+    ADD COLUMN google_pay_decryption_config_encrypted BYTEA;
+
+ALTER TYPE "PayoutStatus" ADD VALUE IF NOT EXISTS 'requires_review';
+
+ALTER TYPE "EventType" ADD VALUE IF NOT EXISTS 'payout_review_required';
+
+ALTER TABLE payment_intent ADD COLUMN IF NOT EXISTS sender_details BYTEA;
+```
+
+The separate [v2-compatible migration](https://github.com/juspay/hyperswitch/blob/v1.132.1/v2_compatible_migrations/2026-11-24-000001_add_payment_intent_profile_id_merchant_reference_id_index/up.sql) creates a unique index on `payment_intent (profile_id, merchant_reference_id)` for non-null merchant references. It runs outside a transaction. The [v2 migration](https://github.com/juspay/hyperswitch/blob/v1.132.1/v2_migrations/2026-11-11-000001_store_event_types_as_text/up.sql) stores event types, event classes, and primary object types as text.
+
+#### Configuration Changes
+
+For v2 vault fingerprinting, `locker.jws_fingerprint_response` replaces `locker.plain_fingerprint_response`. The server verifies the signature on JWS responses. ([#15302](https://github.com/juspay/hyperswitch/pull/15302))
+
+```patch
+diff --git a/config/deployments/env_specific.toml b/config/deployments/env_specific.toml
+index b1c6315376..378a062e46 100644
+--- a/config/deployments/env_specific.toml
++++ b/config/deployments/env_specific.toml
+@@ -178,7 +178,7 @@ locker_enabled = true                                                 # Boolean
+ redis_temp_locker_encryption_key = "redis_temp_locker_encryption_key" # Encryption key for redis temp locker
+ ttl_for_storage_in_secs = 220752000                                   # Time to live for storage entries in locker
+ create_entity_on_merchant_create = false                              # Boolean to call the locker's entity-create API during merchant account creation, aborting creation on locker failure
+-plain_fingerprint_response = true                                     # Ask the vault for plain (unencrypted) fingerprint responses; honoured only if the vault has opted in (v2)
++jws_fingerprint_response = true                                       # Request signed-only JWS fingerprint responses; signatures are always verified (v2)
+ use_batched_fingerprint = false                                       # Derive a vaulting's fingerprints in one call to the vault's batch fingerprint API instead of one call each; the vault must support it (v2)
+
+
+```
+
+```patch
+diff --git a/config/deployments/production.toml b/config/deployments/production.toml
+index ac0f7fa79a..a2b3411535 100644
+--- a/config/deployments/production.toml
++++ b/config/deployments/production.toml
+@@ -64,7 +64,7 @@ cashtocode.base_url = "https://cluster14.api.cashtocode.com"
+ celero.base_url = "https://app.gotnpgateway.com"
+ chargebee.base_url = "https://{{merchant_endpoint_prefix}}.chargebee.com/api/"
+ checkbook.base_url = "https://api.checkbook.io"
+-checkout.base_url = "https://api.checkout.com/"
++checkout.base_url = "https://{{optional_client_id}}api.checkout.com/"
+ citigate.base_url = "https://gw.cgate.tech"
+ coinbase.base_url = "https://api.commerce.coinbase.com"
+ coingate.base_url = "https://api.coingate.com"
+@@ -113,7 +113,7 @@ hipay.secondary_base_url = "https://secure2-vault.hipay-tpp.com/rest/"
+ hipay.third_base_url = "https://api-gateway.hipay.com/"
+ hyperwallet.base_url = "https://uat-api.paylution.com"
+ iatapay.base_url = "https://iata-pay.iata.org/api/v1"
+-ilixium.base_url = "https://prprocessing.ilixium.com/platform/ili"
++ilixium.base_url = "https://processing.ilixium.com/platform/itix"
+ imerchantsolutions.base_url = "https://imerchantsolutions.com/api"
+ inespay.base_url = "https://apiflow.inespay.com/san/v21"
+ interpayments.base_url = "https://api-test.interpayments.com/v1"
+@@ -155,6 +155,7 @@ opennode.base_url = "https://api.opennode.com"
+ paybox.base_url = "https://ppps.paybox.com/PPPS.php"
+ paybox.secondary_base_url="https://tpeweb.paybox.com/"
+ payeezy.base_url = "https://api.payeezy.com/"
++payhound.base_url = "https://api.payhound.com"
+ payjustnow.base_url = "https://checkout.payjustnow.io/v2"
+ payjustnowinstore.base_url = "https://api.payjustnow.com/api"
+ payload.base_url = "https://api.payload.com"
+@@ -172,6 +173,7 @@ placetopay.base_url = "https://checkout.placetopay.com/rest/gateway"
+ plaid.base_url = "https://production.plaid.com"
+ powertranz.base_url = "https://staging.ptranz.com/api/"
+ prophetpay.base_url = "https://ccm-thirdparty.cps.golf/"
++rapidconnect.base_url = "https://prod.dw.us.fdcnet.biz/rc"  # TODO: replace with real RapidConnect production hostname once provided
+ rapyd.base_url = "https://api.rapyd.net"
+ razorpay.base_url = "https://api.razorpay.com/"
+ recurly.base_url = "https://v3.recurly.com"
+@@ -280,10 +282,10 @@ bank_debit.ach = { connector_list = "gocardless,adyen,payload" }
+ bank_debit.becs = { connector_list = "gocardless,adyen" }
+ bank_debit.bacs = { connector_list = "gocardless" }
+ bank_debit.sepa = { connector_list = "gocardless,adyen" }
+-card.credit.connector_list = "checkout,stripe,adyen,authorizedotnet,cybersource,datatrans,worldpay,nmi,bankofamerica,wellsfargo,bamboraapac,nexixpay,novalnet,paypal,archipel,tesouro,mollie,fiservcommercehub,imerchantsolutions,peachpayments,tsys_transit,shift4,jpmorgan,elavon_pg,rapyd"
+-card.debit.connector_list = "checkout,stripe,adyen,authorizedotnet,cybersource,datatrans,worldpay,nmi,bankofamerica,wellsfargo,bamboraapac,nexixpay,novalnet,paypal,archipel,tesouro,mollie,fiservcommercehub,imerchantsolutions,peachpayments,tsys_transit,shift4,jpmorgan,elavon_pg,rapyd"
+-pay_later.klarna.connector_list = "adyen"
+-wallet.apple_pay.connector_list = "aci,checkout,stripe,adyen,cybersource,bankofamerica,novalnet,nuvei,authorizedotnet,nmi,tesouro,worldpaymodular,worldpayxml,imerchantsolutions,datatrans,moneris,shift4,revolv3,jpmorgan"
++card.credit.connector_list = "checkout,stripe,adyen,authorizedotnet,cybersource,datatrans,worldpay,nmi,bankofamerica,wellsfargo,bamboraapac,nexixpay,novalnet,paypal,archipel,tesouro,mollie,moneris,fiservcommercehub,imerchantsolutions,peachpayments,tsys_transit,shift4,jpmorgan,elavon,elavon_pg,rapyd"
++card.debit.connector_list = "checkout,stripe,adyen,authorizedotnet,cybersource,datatrans,worldpay,nmi,bankofamerica,wellsfargo,bamboraapac,nexixpay,novalnet,paypal,archipel,tesouro,mollie,moneris,fiservcommercehub,imerchantsolutions,peachpayments,tsys_transit,shift4,jpmorgan,elavon,elavon_pg,rapyd"
++pay_later.klarna.connector_list = "adyen,stripe"
++wallet.apple_pay.connector_list = "aci,checkout,stripe,adyen,cybersource,bankofamerica,novalnet,nuvei,authorizedotnet,nmi,tesouro,worldpaymodular,worldpayxml,imerchantsolutions,datatrans,moneris,shift4,revolv3,jpmorgan,fiservcommercehub"
+ wallet.samsung_pay.connector_list = "aci,cybersource"
+ wallet.google_pay.connector_list = "aci,checkout,stripe,adyen,cybersource,bankofamerica,novalnet,nuvei,authorizedotnet,nmi,tesouro,worldpaymodular,worldpayxml,imerchantsolutions,datatrans,moneris,shift4,revolv3,jpmorgan,fiservcommercehub"
+ wallet.paypal.connector_list = "adyen,novalnet"
+@@ -300,7 +302,10 @@ bank_redirect.trustly.connector_list = "adyen"
+ bank_redirect.open_banking_uk.connector_list = "adyen"
+ bank_transfer.pix_automatico_push = { connector_list = "santander" }
+ bank_transfer.pix_automatico_qr = { connector_list = "santander" }
+-network_token.network_token.connector_list = "peachpayments"
++network_token.network_token.connector_list = "peachpayments,fiservcommercehub"
++
++[mandates.cross_currency_mit_supported_connectors]
++connector_list = ["datatrans", "stripe"]
+
+ [mandates.supported_payment_methods]
+ bank_debit.ach = { connector_list = "gocardless,adyen,stripe,payload" }
+@@ -309,7 +314,7 @@ bank_debit.bacs = { connector_list = "stripe,gocardless" }
+ bank_debit.sepa = { connector_list = "gocardless,adyen,stripe,deutschebank" }
+ card.credit.connector_list = "aci,checkout,stripe,zift,adyen,authorizedotnet,cybersource,datatrans,globalpay,worldpay,multisafepay,nmi,nexinets,noon,bankofamerica,braintree,nuvei,payme,wellsfargo,bamboraapac,elavon,fiuu,nexixpay,novalnet,paybox,paypal,xendit,moneris,archipel,worldpayvantiv,payload,paysafe,finix,tesouro,mollie,airwallex,peachpayments,fiservcommercehub,imerchantsolutions,givepayments,tsys_transit,shift4,jpmorgan,ecommpay,worldpayraft,elavon_pg"
+ card.debit.connector_list = "aci,checkout,stripe,zift,adyen,authorizedotnet,cybersource,datatrans,globalpay,worldpay,multisafepay,nmi,nexinets,noon,bankofamerica,braintree,nuvei,payme,wellsfargo,bamboraapac,elavon,fiuu,nexixpay,novalnet,paybox,paypal,xendit,moneris,archipel,worldpayvantiv,payload,paysafe,finix,tesouro,mollie,airwallex,peachpayments,fiservcommercehub,imerchantsolutions,givepayments,tsys_transit,shift4,jpmorgan,ecommpay,worldpayraft,elavon_pg"
+-pay_later.klarna.connector_list = "adyen,aci"
++pay_later.klarna.connector_list = "adyen,aci,stripe"
+ wallet.apple_pay.connector_list = "aci,checkout,stripe,adyen,braintree,cybersource,noon,bankofamerica,nuvei,nexinets,novalnet,authorizedotnet,wellsfargo,worldpayvantiv,finix,nmi,tesouro,worldpaymodular,worldpayxml,payme,imerchantsolutions,datatrans,moneris,shift4,revolv3,jpmorgan,fiservcommercehub,rapyd"
+ wallet.samsung_pay.connector_list = "aci,cybersource"
+ wallet.google_pay.connector_list = "aci,checkout,stripe,adyen,cybersource,bankofamerica,noon,globalpay,multisafepay,novalnet,nuvei,authorizedotnet,wellsfargo,worldpayvantiv,finix,nmi,tesouro,worldpaymodular,worldpayxml,imerchantsolutions,datatrans,moneris,shift4,revolv3,jpmorgan,fiservcommercehub,rapyd"
+@@ -321,7 +326,7 @@ wallet.gcash.connector_list = "adyen, dlocal"
+ wallet.dana.connector_list = "adyen"
+ wallet.twint.connector_list = "adyen"
+ wallet.vipps.connector_list = "adyen"
+-network_token.network_token.connector_list = "peachpayments,worldpayraft"
++network_token.network_token.connector_list = "peachpayments,worldpayraft,fiservcommercehub"
+
+ bank_redirect.ideal.connector_list = "stripe,adyen,globalpay,multisafepay,nexinets,aci"
+ bank_redirect.sofort.connector_list = "globalpay,aci,multisafepay"
+@@ -345,7 +350,7 @@ card.debit = "adyen"
+ adyen = "BRL,MXN,JPY"
+
+ [network_transaction_id_supported_connectors]
+-connector_list = "adyen,archipel,authorizedotnet,checkout,cybersource,stripe,nuvei,worldpayvantiv,revolv3,peachpayments,tsys_transit,jpmorgan,worldpayraft"
++connector_list = "adyen,archipel,authorizedotnet,checkout,cybersource,stripe,nuvei,worldpayvantiv,revolv3,peachpayments,tsys_transit,jpmorgan,worldpayraft,paypal,fiservcommercehub"
+
+ [card_only_mit_supported_connectors]
+ connector_list = "peachpayments" # Supported connectors for card only mit
+@@ -465,9 +470,9 @@ skrill = { country="AL, DZ, AD, AR, AM, AW, AU, AT, AZ, BS, BD, BE, BJ, BO, BA,
+ indonesian_bank_transfer = { country="ID" , currency = "IDR" }
+
+ [pm_filters.checkout]
+-debit = { country = "AT,BE,BG,HR,CY,CZ,DK,EE,FI,FR,DE,GR,HU,IS,IE,IT,LV,LI,LT,LU,MT,NL,NO,PL,PT,RO,SK,SI,ES,SE,CH,GB,US,AU,HK,SG,SA,AE,BH,MX,AR,CL,CO,PE,KW,LB,NZ,OM,ZA", currency = "AED,AFN,ALL,AMD,ANG,AOA,AUD,AWG,AZN,BAM,BBD,BDT,BGN,BHD,BIF,BMD,BND,BOB,BRL,BSD,BTN,BWP,BYN,BZD,CAD,CDF,CHF,CLP,CNY,COP,CRC,CUP,CVE,CZK,DJF,DKK,DOP,DZD,EGP,ERN,ETB,EUR,FJD,FKP,GBP,GEL,GHS,GIP,GMD,GNF,GTQ,GYD,HKD,HNL,HRK,HTG,HUF,IDR,ILS,INR,IQD,IRR,ISK,JMD,JOD,JPY,KES,KGS,KHR,KMF,KRW,KWD,KYD,KZT,LAK,LBP,LKR,LRD,LSL,LYD,MAD,MDL,MGA,MKD,MMK,MNT,MOP,MRU,MUR,MVR,MWK,MXN,MYR,MZN,NAD,NGN,NIO,NOK,NPR,NZD,OMR,PAB,PEN,PGK,PHP,PKR,PLN,PYG,QAR,RON,RSD,RUB,RWF,SAR,SBD,SCR,SDG,SEK,SGD,SHP,SLE,SLL,SOS,SRD,SSP,STN,SYP,SZL,THB,TJS,TMT,TND,TOP,TRY,TTD,TWD,TZS,UAH,UGX,USD,UYU,UZS,VES,VND,VUV,WST,XAF,XCD,XOF,XPF,YER,ZAR,ZMW,ZWL" }
+-credit = { country = "AT,BE,BG,HR,CY,CZ,DK,EE,FI,FR,DE,GR,HU,IS,IE,IT,LV,LI,LT,LU,MT,NL,NO,PL,PT,RO,SK,SI,ES,SE,CH,GB,US,AU,HK,SG,SA,AE,BH,MX,AR,CL,CO,PE,KW,LB,NZ,OM,ZA", currency = "AED,AFN,ALL,AMD,ANG,AOA,AUD,AWG,AZN,BAM,BBD,BDT,BGN,BHD,BIF,BMD,BND,BOB,BRL,BSD,BTN,BWP,BYN,BZD,CAD,CDF,CHF,CLP,CNY,COP,CRC,CUP,CVE,CZK,DJF,DKK,DOP,DZD,EGP,ERN,ETB,EUR,FJD,FKP,GBP,GEL,GHS,GIP,GMD,GNF,GTQ,GYD,HKD,HNL,HRK,HTG,HUF,IDR,ILS,INR,IQD,IRR,ISK,JMD,JOD,JPY,KES,KGS,KHR,KMF,KRW,KWD,KYD,KZT,LAK,LBP,LKR,LRD,LSL,LYD,MAD,MDL,MGA,MKD,MMK,MNT,MOP,MRU,MUR,MVR,MWK,MXN,MYR,MZN,NAD,NGN,NIO,NOK,NPR,NZD,OMR,PAB,PEN,PGK,PHP,PKR,PLN,PYG,QAR,RON,RSD,RUB,RWF,SAR,SBD,SCR,SDG,SEK,SGD,SHP,SLE,SLL,SOS,SRD,SSP,STN,SYP,SZL,THB,TJS,TMT,TND,TOP,TRY,TTD,TWD,TZS,UAH,UGX,USD,UYU,UZS,VES,VND,VUV,WST,XAF,XCD,XOF,XPF,YER,ZAR,ZMW,ZWL" }
+-google_pay = { country = "AL, DZ, AS, AO, AG, AR, AU, AT, AZ, BH, BY, BE, BR, CA, BG, CL, CO, HR, DK, DO, EE, EG, FI, FR, DE, GR, HK, HU, IN, ID, IE, IL, IT, JP, JO, KZ, KE, KW, LV, LB, LT, LU, MY, MX, NL, NZ, NO, OM, PK, PA, PE, PH, PL, PT, QA, RO, SA, SG, SK, ZA, ES, LK, SE, CH, TH, TW, TR, UA, AE, US, UY, VN", currency = "AED, ALL, AOA, AUD, AZN, BGN, BHD, BRL, CAD, CHF, CLP, COP, CZK, DKK, DOP, DZD, EGP, EUR, GBP, HKD, HUF, IDR, ILS, INR, JPY, KES, KWD, KZT, LKR, MXN, MYR, NOK, NZD, OMR, PAB, PEN, PHP, PKR, PLN, QAR, RON, SAR, SEK, SGD, THB, TRY, TWD, UAH, USD, UYU, VND, XCD, ZAR" }
++debit = { country = "AM,AT,BE,BG,HR,CY,CZ,DK,EE,FI,FR,DE,GR,HU,IS,IE,IT,LV,LI,LT,LU,MT,NL,NO,PL,PT,RO,SK,SI,ES,SE,CH,GB,US,AU,HK,SG,SA,AE,BH,MX,AR,CL,CO,PE,KW,LB,NZ,OM,ZA,JO,QA,AF,AX,AL,DZ,AS,AD,AO,AI,AQ,AG,AW,AZ,BS,BD,BB,BY,BZ,BJ,BM,BT,BO,BQ,BA,BW,BV,BR,IO,BN,BF,BI,KH,CM,CA,CV,KY,CF,TD,CN,CX,CC,KM,CG,CD,CK,CR,CI,CU,CW,DJ,DM,DO,EC,EG,SV,GQ,ER,ET,FK,FO,FJ,GF,PF,TF,GA,GM,GE,GH,GI,GL,GD,GP,GU,GT,GG,GN,GW,GY,HT,HM,VA,HN,IN,ID,IR,IQ,IM,IL,JM,JP,JE,KZ,KE,KI,KP,KR,KG,LA,LS,LR,LY,MO,MK,MG,MW,MY,MV,ML,MH,MQ,MR,MU,YT,FM,MD,MC,MN,ME,MS,MA,MZ,MM,NA,NR,NP,NC,NI,NE,NG,NU,NF,MP,PK,PW,PS,PA,PG,PY,PH,PN,PR,RE,RU,RW,BL,SH,KN,LC,MF,PM,VC,WS,SM,ST,SN,RS,SC,SL,SX,SB,SO,GS,SS,LK,SD,SR,SJ,SZ,SY,TW,TJ,TZ,TH,TL,TG,TK,TO,TT,TN,TR,TM,TC,TV,UG,UA,UM,UY,UZ,VU,VE,VN,VG,VI,WF,EH,YE,ZM,ZW", currency = "AED,AFN,ALL,AMD,ANG,AOA,AUD,AWG,AZN,BAM,BBD,BDT,BGN,BHD,BIF,BMD,BND,BOB,BRL,BSD,BTN,BWP,BYN,BZD,CAD,CDF,CHF,CLP,CNY,COP,CRC,CUP,CVE,CZK,DJF,DKK,DOP,DZD,EGP,ERN,ETB,EUR,FJD,FKP,GBP,GEL,GHS,GIP,GMD,GNF,GTQ,GYD,HKD,HNL,HRK,HTG,HUF,IDR,ILS,INR,IQD,IRR,ISK,JMD,JOD,JPY,KES,KGS,KHR,KMF,KRW,KWD,KYD,KZT,LAK,LBP,LKR,LRD,LSL,LYD,MAD,MDL,MGA,MKD,MMK,MNT,MOP,MRU,MUR,MVR,MWK,MXN,MYR,MZN,NAD,NGN,NIO,NOK,NPR,NZD,OMR,PAB,PEN,PGK,PHP,PKR,PLN,PYG,QAR,RON,RSD,RUB,RWF,SAR,SBD,SCR,SDG,SEK,SGD,SHP,SLE,SLL,SOS,SRD,SSP,STN,SYP,SZL,THB,TJS,TMT,TND,TOP,TRY,TTD,TWD,TZS,UAH,UGX,USD,UYU,UZS,VES,VND,VUV,WST,XAF,XCD,XOF,XPF,YER,ZAR,ZMW,ZWL" }
++credit = { country = "AM,AT,BE,BG,HR,CY,CZ,DK,EE,FI,FR,DE,GR,HU,IS,IE,IT,LV,LI,LT,LU,MT,NL,NO,PL,PT,RO,SK,SI,ES,SE,CH,GB,US,AU,HK,SG,SA,AE,BH,MX,AR,CL,CO,PE,KW,LB,NZ,OM,ZA,JO,QA,AF,AX,AL,DZ,AS,AD,AO,AI,AQ,AG,AW,AZ,BS,BD,BB,BY,BZ,BJ,BM,BT,BO,BQ,BA,BW,BV,BR,IO,BN,BF,BI,KH,CM,CA,CV,KY,CF,TD,CN,CX,CC,KM,CG,CD,CK,CR,CI,CU,CW,DJ,DM,DO,EC,EG,SV,GQ,ER,ET,FK,FO,FJ,GF,PF,TF,GA,GM,GE,GH,GI,GL,GD,GP,GU,GT,GG,GN,GW,GY,HT,HM,VA,HN,IN,ID,IR,IQ,IM,IL,JM,JP,JE,KZ,KE,KI,KP,KR,KG,LA,LS,LR,LY,MO,MK,MG,MW,MY,MV,ML,MH,MQ,MR,MU,YT,FM,MD,MC,MN,ME,MS,MA,MZ,MM,NA,NR,NP,NC,NI,NE,NG,NU,NF,MP,PK,PW,PS,PA,PG,PY,PH,PN,PR,RE,RU,RW,BL,SH,KN,LC,MF,PM,VC,WS,SM,ST,SN,RS,SC,SL,SX,SB,SO,GS,SS,LK,SD,SR,SJ,SZ,SY,TW,TJ,TZ,TH,TL,TG,TK,TO,TT,TN,TR,TM,TC,TV,UG,UA,UM,UY,UZ,VU,VE,VN,VG,VI,WF,EH,YE,ZM,ZW", currency = "AED,AFN,ALL,AMD,ANG,AOA,AUD,AWG,AZN,BAM,BBD,BDT,BGN,BHD,BIF,BMD,BND,BOB,BRL,BSD,BTN,BWP,BYN,BZD,CAD,CDF,CHF,CLP,CNY,COP,CRC,CUP,CVE,CZK,DJF,DKK,DOP,DZD,EGP,ERN,ETB,EUR,FJD,FKP,GBP,GEL,GHS,GIP,GMD,GNF,GTQ,GYD,HKD,HNL,HRK,HTG,HUF,IDR,ILS,INR,IQD,IRR,ISK,JMD,JOD,JPY,KES,KGS,KHR,KMF,KRW,KWD,KYD,KZT,LAK,LBP,LKR,LRD,LSL,LYD,MAD,MDL,MGA,MKD,MMK,MNT,MOP,MRU,MUR,MVR,MWK,MXN,MYR,MZN,NAD,NGN,NIO,NOK,NPR,NZD,OMR,PAB,PEN,PGK,PHP,PKR,PLN,PYG,QAR,RON,RSD,RUB,RWF,SAR,SBD,SCR,SDG,SEK,SGD,SHP,SLE,SLL,SOS,SRD,SSP,STN,SYP,SZL,THB,TJS,TMT,TND,TOP,TRY,TTD,TWD,TZS,UAH,UGX,USD,UYU,UZS,VES,VND,VUV,WST,XAF,XCD,XOF,XPF,YER,ZAR,ZMW,ZWL" }
++google_pay = { country = "AM,AL,DZ, AS, AO, AG, AR, AU, AT, AZ, BH, BY, BE, BR, CA, BG, CL, CO, HR, DK, DO, EE, EG, FI, FR, DE, GR, HK, HU, IN, ID, IE, IL, IT, JP, JO, KZ, KE, KW, LV, LB, LT, LU, MY, MX, NL, NZ, NO, OM, PK, PA, PE, PH, PL, PT, QA, RO, SA, SG, SK, ZA, ES, LK, SE, CH, TH, TW, TR, UA, AE, US, UY, VN, GB, CY, CZ, IS, LI, MT, SI", currency = "AED, ALL, AOA, AUD, AZN, BGN, BHD, BRL, CAD, CHF, CLP, COP, CZK, DKK, DOP, DZD, EGP, EUR, GBP, HKD, HUF, IDR, ILS, INR, JPY, KES, KWD, KZT, LKR, MXN, MYR, NOK, NZD, OMR, PAB, PEN, PHP, PKR, PLN, QAR, RON, SAR, SEK, SGD, THB, TRY, TWD, UAH, USD, UYU, VND, XCD, ZAR, CNY, KRW" }
+ apple_pay = { country = "AM, AT,US, AZ, BY, BE, BG, HR, CY, DK, EE, FO, FI, FR, GE, DE, GR, GL, GG, HU, IS, IE, IM, IT, KZ, JE, LV, LI, LT, LU, MT, MD, MC, ME, NL, NO, PL, PT, RO, SM, RS, SK, SI, ES, SE, CH, UA, GB, VA, AU , HK, JP , MY , MN, NZ, SG, TW, VN, EG , MA, ZA, AR, BR, CL, CO, CR, DO, EC, SV, GT, HN, MX, PA, PY, PE, UY, BH, IL, JO, KW, OM,QA, SA, AE, CA", currency = "EGP, MAD, ZAR, AUD, CNY, HKD, JPY, MOP, MYR, MNT, NZD, SGD, KRW, TWD, VND, AMD, EUR, BGN, CZK, DKK, GEL, GBP, HUF, ISK, KZT, CHF, MDL, NOK, PLN, RON, RSD, SEK, UAH, BRL, COP, CRC, DOP, GTQ, HNL, MXN, PAB, PYG, PEN, BSD, UYU, BHD, ILS, JOD, KWD, OMR, QAR, SAR, AED, CAD, USD" }
+
+ [pm_filters.elavon]
+@@ -513,10 +518,10 @@ credit = { country = "GB, CH, SE, DK, NO, PL, CZ, US, CA, JP, HK, AU, ZA", curre
+ debit = { country = "GB, CH, SE, DK, NO, PL, CZ, US, CA, JP, HK, AU, ZA", currency = "EUR, GBP, CHF, SEK, DKK, NOK, PLN, CZK, USD, CAD, JPY, HKD, AUD, ZAR" }
+
+ [pm_filters.moneris]
+-credit = { country = "AE, AF, AL, AO, AR, AT, AU, AW, AZ, BA, BB, BD, BE, BG, BH, BI, BM, BN, BO, BR, BT, BY, BZ, CH, CL, CN, CO, CR, CU, CV, CY, CZ, DE, DJ, DK, DO, DZ, EE, EG, ES, FI, FJ, FR, GB, GE, GI, GM, GN, GR, GT, GY, HK, HN, HR, HT, HU, ID, IE, IL, IN, IS, IT, JM, JO, JP, KE, KM, KR, KW, KY, KZ, LA, LK, LR, LS, LV, LT, LU, MA, MD, MG, MK, MO, MR, MT, MU, MV, MW, MX, MY, MZ, NA, NG, NI, NL, NO, NP, NZ, OM, PE, PG, PK, PL, PT, PY, QA, RO, RS, RU, RW, SA, SB, SC, SE, SG, SH, SI, SK, SL, SR, SV, SZ, TH, TJ, TM, TN, TR, TT, TW, TZ, UG, US, UY, UZ, VN, VU, WS, ZA, ZM", currency = "AED, AFN, ALL, ANG, AOA, ARS, AUD, AWG, AZN, BAM, BBD, BDT, BGN, BHD, BIF, BMD, BND, BOB, BRL, BTN, BYN, BZD, CHF, CLP, CNY, COP, CRC, CUP, CVE, CZK, DJF, DKK, DOP, DZD, EGP, EUR, FJD, GBP, GEL, GIP, GMD, GNF, GTQ, GYD, HKD, HNL, HRK, HTG, HUF, IDR, ILS, INR, ISK, JMD, JOD, JPY, KES, KMF, KRW, KWD, KYD, KZT, LAK, LKR, LRD, LSL, MAD, MDL, MGA, MKD, MOP, MRU, MUR, MVR, MWK, MXN, MYR, MZN, NAD, NGN, NIO, NOK, NPR, NZD, OMR, PEN, PGK, PHP, PKR, PLN, PYG, QAR, RON, RSD, RUB, RWF, SAR, SBD, SCR, SEK, SGD, SHP, SLL, SRD, SVC, SZL, THB, TJS, TMT, TND, TRY, TTD, TWD, TZS, UGX, USD, UYU, UZS, VND, VUV, WST, XCD, XOF, XPF, ZAR, ZMW" }
+-debit = { country = "AE, AF, AL, AO, AR, AT, AU, AW, AZ, BA, BB, BD, BE, BG, BH, BI, BM, BN, BO, BR, BT, BY, BZ, CH, CL, CN, CO, CR, CU, CV, CY, CZ, DE, DJ, DK, DO, DZ, EE, EG, ES, FI, FJ, FR, GB, GE, GI, GM, GN, GR, GT, GY, HK, HN, HR, HT, HU, ID, IE, IL, IN, IS, IT, JM, JO, JP, KE, KM, KR, KW, KY, KZ, LA, LK, LR, LS, LV, LT, LU, MA, MD, MG, MK, MO, MR, MT, MU, MV, MW, MX, MY, MZ, NA, NG, NI, NL, NO, NP, NZ, OM, PE, PG, PK, PL, PT, PY, QA, RO, RS, RU, RW, SA, SB, SC, SE, SG, SH, SI, SK, SL, SR, SV, SZ, TH, TJ, TM, TN, TR, TT, TW, TZ, UG, US, UY, UZ, VN, VU, WS, ZA, ZM", currency = "AED, AFN, ALL, ANG, AOA, ARS, AUD, AWG, AZN, BAM, BBD, BDT, BGN, BHD, BIF, BMD, BND, BOB, BRL, BTN, BYN, BZD, CHF, CLP, CNY, COP, CRC, CUP, CVE, CZK, DJF, DKK, DOP, DZD, EGP, EUR, FJD, GBP, GEL, GIP, GMD, GNF, GTQ, GYD, HKD, HNL, HRK, HTG, HUF, IDR, ILS, INR, ISK, JMD, JOD, JPY, KES, KMF, KRW, KWD, KYD, KZT, LAK, LKR, LRD, LSL, MAD, MDL, MGA, MKD, MOP, MRU, MUR, MVR, MWK, MXN, MYR, MZN, NAD, NGN, NIO, NOK, NPR, NZD, OMR, PEN, PGK, PHP, PKR, PLN, PYG, QAR, RON, RSD, RUB, RWF, SAR, SBD, SCR, SEK, SGD, SHP, SLL, SRD, SVC, SZL, THB, TJS, TMT, TND, TRY, TTD, TWD, TZS, UGX, USD, UYU, UZS, VND, VUV, WST, XCD, XOF, XPF, ZAR, ZMW" }
+-apple_pay = { country = "AE, AF, AL, AO, AR, AT, AU, AW, AZ, BA, BB, BD, BE, BG, BH, BI, BM, BN, BO, BR, BT, BY, BZ, CH, CL, CN, CO, CR, CU, CV, CY, CZ, DE, DJ, DK, DO, DZ, EE, EG, ES, FI, FJ, FR, GB, GE, GI, GM, GN, GR, GT, GY, HK, HN, HR, HT, HU, ID, IE, IL, IN, IS, IT, JM, JO, JP, KE, KM, KR, KW, KY, KZ, LA, LK, LR, LS, LV, LT, LU, MA, MD, MG, MK, MO, MR, MT, MU, MV, MW, MX, MY, MZ, NA, NG, NI, NL, NO, NP, NZ, OM, PE, PG, PK, PL, PT, PY, QA, RO, RS, RU, RW, SA, SB, SC, SE, SG, SH, SI, SK, SL, SR, SV, SZ, TH, TJ, TM, TN, TR, TT, TW, TZ, UG, US, UY, UZ, VN, VU, WS, ZA, ZM", currency = "AED, AFN, ALL, ANG, AOA, ARS, AUD, AWG, AZN, BAM, BBD, BDT, BGN, BHD, BIF, BMD, BND, BOB, BRL, BTN, BYN, BZD, CHF, CLP, CNY, COP, CRC, CUP, CVE, CZK, DJF, DKK, DOP, DZD, EGP, EUR, FJD, GBP, GEL, GIP, GMD, GNF, GTQ, GYD, HKD, HNL, HRK, HTG, HUF, IDR, ILS, INR, ISK, JMD, JOD, JPY, KES, KMF, KRW, KWD, KYD, KZT, LAK, LKR, LRD, LSL, MAD, MDL, MGA, MKD, MOP, MRU, MUR, MVR, MWK, MXN, MYR, MZN, NAD, NGN, NIO, NOK, NPR, NZD, OMR, PEN, PGK, PHP, PKR, PLN, PYG, QAR, RON, RSD, RUB, RWF, SAR, SBD, SCR, SEK, SGD, SHP, SLL, SRD, SVC, SZL, THB, TJS, TMT, TND, TRY, TTD, TWD, TZS, UGX, USD, UYU, UZS, VND, VUV, WST, XCD, XOF, XPF, ZAR, ZMW" }
+-google_pay = { country = "AE, AF, AL, AO, AR, AT, AU, AW, AZ, BA, BB, BD, BE, BG, BH, BI, BM, BN, BO, BR, BT, BY, BZ, CH, CL, CN, CO, CR, CU, CV, CY, CZ, DE, DJ, DK, DO, DZ, EE, EG, ES, FI, FJ, FR, GB, GE, GI, GM, GN, GR, GT, GY, HK, HN, HR, HT, HU, ID, IE, IL, IN, IS, IT, JM, JO, JP, KE, KM, KR, KW, KY, KZ, LA, LK, LR, LS, LV, LT, LU, MA, MD, MG, MK, MO, MR, MT, MU, MV, MW, MX, MY, MZ, NA, NG, NI, NL, NO, NP, NZ, OM, PE, PG, PK, PL, PT, PY, QA, RO, RS, RU, RW, SA, SB, SC, SE, SG, SH, SI, SK, SL, SR, SV, SZ, TH, TJ, TM, TN, TR, TT, TW, TZ, UG, US, UY, UZ, VN, VU, WS, ZA, ZM", currency = "AED, AFN, ALL, ANG, AOA, ARS, AUD, AWG, AZN, BAM, BBD, BDT, BGN, BHD, BIF, BMD, BND, BOB, BRL, BTN, BYN, BZD, CHF, CLP, CNY, COP, CRC, CUP, CVE, CZK, DJF, DKK, DOP, DZD, EGP, EUR, FJD, GBP, GEL, GIP, GMD, GNF, GTQ, GYD, HKD, HNL, HRK, HTG, HUF, IDR, ILS, INR, ISK, JMD, JOD, JPY, KES, KMF, KRW, KWD, KYD, KZT, LAK, LKR, LRD, LSL, MAD, MDL, MGA, MKD, MOP, MRU, MUR, MVR, MWK, MXN, MYR, MZN, NAD, NGN, NIO, NOK, NPR, NZD, OMR, PEN, PGK, PHP, PKR, PLN, PYG, QAR, RON, RSD, RUB, RWF, SAR, SBD, SCR, SEK, SGD, SHP, SLL, SRD, SVC, SZL, THB, TJS, TMT, TND, TRY, TTD, TWD, TZS, UGX, USD, UYU, UZS, VND, VUV, WST, XCD, XOF, XPF, ZAR, ZMW" }
++credit = { country = "AE, AF, AL, AO, AR, AT, AU, AW, AZ, BA, BB, BD, BE, BG, BH, BI, BM, BN, BO, BR, BT, BY, BZ, CA, CH, CL, CN, CO, CR, CU, CV, CY, CZ, DE, DJ, DK, DO, DZ, EE, EG, ES, FI, FJ, FR, GB, GE, GI, GM, GN, GR, GT, GY, HK, HN, HR, HT, HU, ID, IE, IL, IN, IS, IT, JM, JO, JP, KE, KM, KR, KW, KY, KZ, LA, LK, LR, LS, LV, LT, LU, MA, MD, MG, MK, MO, MR, MT, MU, MV, MW, MX, MY, MZ, NA, NG, NI, NL, NO, NP, NZ, OM, PE, PG, PK, PL, PT, PY, QA, RO, RS, RU, RW, SA, SB, SC, SE, SG, SH, SI, SK, SL, SR, SV, SZ, TH, TJ, TM, TN, TR, TT, TW, TZ, UG, US, UY, UZ, VN, VU, WS, ZA, ZM", currency = "AED, AFN, ALL, ANG, AOA, ARS, AUD, AWG, AZN, BAM, BBD, BDT, BGN, BHD, BIF, BMD, BND, BOB, BRL, BTN, BYN, BZD, CAD, CHF, CLP, CNY, COP, CRC, CUP, CVE, CZK, DJF, DKK, DOP, DZD, EGP, EUR, FJD, GBP, GEL, GIP, GMD, GNF, GTQ, GYD, HKD, HNL, HRK, HTG, HUF, IDR, ILS, INR, ISK, JMD, JOD, JPY, KES, KMF, KRW, KWD, KYD, KZT, LAK, LKR, LRD, LSL, MAD, MDL, MGA, MKD, MOP, MRU, MUR, MVR, MWK, MXN, MYR, MZN, NAD, NGN, NIO, NOK, NPR, NZD, OMR, PEN, PGK, PHP, PKR, PLN, PYG, QAR, RON, RSD, RUB, RWF, SAR, SBD, SCR, SEK, SGD, SHP, SLL, SRD, SVC, SZL, THB, TJS, TMT, TND, TRY, TTD, TWD, TZS, UGX, USD, UYU, UZS, VND, VUV, WST, XCD, XOF, XPF, ZAR, ZMW" }
++debit = { country = "AE, AF, AL, AO, AR, AT, AU, AW, AZ, BA, BB, BD, BE, BG, BH, BI, BM, BN, BO, BR, BT, BY, BZ, CA, CH, CL, CN, CO, CR, CU, CV, CY, CZ, DE, DJ, DK, DO, DZ, EE, EG, ES, FI, FJ, FR, GB, GE, GI, GM, GN, GR, GT, GY, HK, HN, HR, HT, HU, ID, IE, IL, IN, IS, IT, JM, JO, JP, KE, KM, KR, KW, KY, KZ, LA, LK, LR, LS, LV, LT, LU, MA, MD, MG, MK, MO, MR, MT, MU, MV, MW, MX, MY, MZ, NA, NG, NI, NL, NO, NP, NZ, OM, PE, PG, PK, PL, PT, PY, QA, RO, RS, RU, RW, SA, SB, SC, SE, SG, SH, SI, SK, SL, SR, SV, SZ, TH, TJ, TM, TN, TR, TT, TW, TZ, UG, US, UY, UZ, VN, VU, WS, ZA, ZM", currency = "AED, AFN, ALL, ANG, AOA, ARS, AUD, AWG, AZN, BAM, BBD, BDT, BGN, BHD, BIF, BMD, BND, BOB, BRL, BTN, BYN, BZD, CAD, CHF, CLP, CNY, COP, CRC, CUP, CVE, CZK, DJF, DKK, DOP, DZD, EGP, EUR, FJD, GBP, GEL, GIP, GMD, GNF, GTQ, GYD, HKD, HNL, HRK, HTG, HUF, IDR, ILS, INR, ISK, JMD, JOD, JPY, KES, KMF, KRW, KWD, KYD, KZT, LAK, LKR, LRD, LSL, MAD, MDL, MGA, MKD, MOP, MRU, MUR, MVR, MWK, MXN, MYR, MZN, NAD, NGN, NIO, NOK, NPR, NZD, OMR, PEN, PGK, PHP, PKR, PLN, PYG, QAR, RON, RSD, RUB, RWF, SAR, SBD, SCR, SEK, SGD, SHP, SLL, SRD, SVC, SZL, THB, TJS, TMT, TND, TRY, TTD, TWD, TZS, UGX, USD, UYU, UZS, VND, VUV, WST, XCD, XOF, XPF, ZAR, ZMW" }
++apple_pay = { country = "AE, AF, AL, AO, AR, AT, AU, AW, AZ, BA, BB, BD, BE, BG, BH, BI, BM, BN, BO, BR, BT, BY, BZ, CA, CH, CL, CN, CO, CR, CU, CV, CY, CZ, DE, DJ, DK, DO, DZ, EE, EG, ES, FI, FJ, FR, GB, GE, GI, GM, GN, GR, GT, GY, HK, HN, HR, HT, HU, ID, IE, IL, IN, IS, IT, JM, JO, JP, KE, KM, KR, KW, KY, KZ, LA, LK, LR, LS, LV, LT, LU, MA, MD, MG, MK, MO, MR, MT, MU, MV, MW, MX, MY, MZ, NA, NG, NI, NL, NO, NP, NZ, OM, PE, PG, PK, PL, PT, PY, QA, RO, RS, RU, RW, SA, SB, SC, SE, SG, SH, SI, SK, SL, SR, SV, SZ, TH, TJ, TM, TN, TR, TT, TW, TZ, UG, US, UY, UZ, VN, VU, WS, ZA, ZM", currency = "AED, AFN, ALL, ANG, AOA, ARS, AUD, AWG, AZN, BAM, BBD, BDT, BGN, BHD, BIF, BMD, BND, BOB, BRL, BTN, BYN, BZD, CAD, CHF, CLP, CNY, COP, CRC, CUP, CVE, CZK, DJF, DKK, DOP, DZD, EGP, EUR, FJD, GBP, GEL, GIP, GMD, GNF, GTQ, GYD, HKD, HNL, HRK, HTG, HUF, IDR, ILS, INR, ISK, JMD, JOD, JPY, KES, KMF, KRW, KWD, KYD, KZT, LAK, LKR, LRD, LSL, MAD, MDL, MGA, MKD, MOP, MRU, MUR, MVR, MWK, MXN, MYR, MZN, NAD, NGN, NIO, NOK, NPR, NZD, OMR, PEN, PGK, PHP, PKR, PLN, PYG, QAR, RON, RSD, RUB, RWF, SAR, SBD, SCR, SEK, SGD, SHP, SLL, SRD, SVC, SZL, THB, TJS, TMT, TND, TRY, TTD, TWD, TZS, UGX, USD, UYU, UZS, VND, VUV, WST, XCD, XOF, XPF, ZAR, ZMW" }
++google_pay = { country = "AE, AF, AL, AO, AR, AT, AU, AW, AZ, BA, BB, BD, BE, BG, BH, BI, BM, BN, BO, BR, BT, BY, BZ, CA, CH, CL, CN, CO, CR, CU, CV, CY, CZ, DE, DJ, DK, DO, DZ, EE, EG, ES, FI, FJ, FR, GB, GE, GI, GM, GN, GR, GT, GY, HK, HN, HR, HT, HU, ID, IE, IL, IN, IS, IT, JM, JO, JP, KE, KM, KR, KW, KY, KZ, LA, LK, LR, LS, LV, LT, LU, MA, MD, MG, MK, MO, MR, MT, MU, MV, MW, MX, MY, MZ, NA, NG, NI, NL, NO, NP, NZ, OM, PE, PG, PK, PL, PT, PY, QA, RO, RS, RU, RW, SA, SB, SC, SE, SG, SH, SI, SK, SL, SR, SV, SZ, TH, TJ, TM, TN, TR, TT, TW, TZ, UG, US, UY, UZ, VN, VU, WS, ZA, ZM", currency = "AED, AFN, ALL, ANG, AOA, ARS, AUD, AWG, AZN, BAM, BBD, BDT, BGN, BHD, BIF, BMD, BND, BOB, BRL, BTN, BYN, BZD, CAD, CHF, CLP, CNY, COP, CRC, CUP, CVE, CZK, DJF, DKK, DOP, DZD, EGP, EUR, FJD, GBP, GEL, GIP, GMD, GNF, GTQ, GYD, HKD, HNL, HRK, HTG, HUF, IDR, ILS, INR, ISK, JMD, JOD, JPY, KES, KMF, KRW, KWD, KYD, KZT, LAK, LKR, LRD, LSL, MAD, MDL, MGA, MKD, MOP, MRU, MUR, MVR, MWK, MXN, MYR, MZN, NAD, NGN, NIO, NOK, NPR, NZD, OMR, PEN, PGK, PHP, PKR, PLN, PYG, QAR, RON, RSD, RUB, RWF, SAR, SBD, SCR, SEK, SGD, SHP, SLL, SRD, SVC, SZL, THB, TJS, TMT, TND, TRY, TTD, TWD, TZS, UGX, USD, UYU, UZS, VND, VUV, WST, XCD, XOF, XPF, ZAR, ZMW" }
+
+ [pm_filters.opennode]
+ crypto_currency = { country = "US, CA, GB, AU, BR, MX, SG, PH, NZ, ZA, JP, AT, BE, HR, CY, EE, FI, FR, DE, GR, IE, IT, LV, LT, LU, MT, NL, PT, SK, SI, ES", currency = "USD, CAD, GBP, AUD, BRL, MXN, SGD, PHP, NZD, ZAR, JPY, EUR" }
+@@ -1057,7 +1062,6 @@ paydotcom = { payment_method = "card" }    # Pay.com gateway 3DS settles on Comp
+ jpmorgan = { long_lived_token = false, payment_method = "wallet", payment_method_type = { type = "enable_only", list = "apple_pay,google_pay" }, apple_pay_pre_decrypt_flow = "network_tokenization", google_pay_pre_decrypt_flow = "network_tokenization" }
+ braintree = { long_lived_token = false, payment_method = "card,wallet" }
+ checkout = { long_lived_token = false, payment_method = "wallet", apple_pay_pre_decrypt_flow = "network_tokenization", google_pay_pre_decrypt_flow = "network_tokenization" }
+-datatrans = { long_lived_token = false, payment_method = "wallet", payment_method_type = { type = "enable_only", list = "google_pay" } }
+ gocardless = { long_lived_token = true, payment_method = "bank_debit" }
+ hipay = { long_lived_token = false, payment_method = "card" }
+ mollie = { long_lived_token = false, payment_method = "card" }
+@@ -1120,7 +1124,7 @@ click_to_pay = {connector_list = "adyen, cybersource, trustpay"}
+ connector_list = "juspaythreedsserver, ctp_mastercard, ctp_visa"
+
+ [grpc_client.unified_connector_service]
+-ucs_only_connectors = "imerchantsolutions, paytm, phonepe, hyperpg, revolv3, fiservcommercehub, absa_sanlam, interpayments, payconex, dlocal, barclaycard, jpmorgan, datatrans, tsys_transit, givepayments, citigate, ilixium, moneris, elavon, worldpayraft, globalpay, rapyd, paynearme, jpmorgan_orbital, saferpay, d24, etisalat, globalpayments_heartland, paydotcom, merchante, nsure, elavon_pg, trustly, shift4, truelayer, gotyme_sanlam, paysafe, razorpay, globalpayments_realex, ecommpay, betterpayment"    # Comma-separated list of connectors that use UCS only
++ucs_only_connectors = "imerchantsolutions, paytm, phonepe, hyperpg, revolv3, fiservcommercehub, absa_sanlam, interpayments, payconex, dlocal, barclaycard, jpmorgan, datatrans, tsys_transit, givepayments, citigate, ilixium, moneris, elavon, worldpayraft, globalpay, rapyd, paynearme, jpmorgan_orbital, saferpay, d24, etisalat, globalpayments_heartland, paydotcom, merchante, nsure, elavon_pg, trustly, shift4, truelayer, gotyme_sanlam, paysafe, razorpay, globalpayments_realex, ecommpay, betterpayment, payhound"    # Comma-separated list of connectors that use UCS only
+ ucs_psync_disabled_connectors = "cashtocode, trustly"    # Comma-separated list of connectors to disable UCS PSync call
+
+ # Merchant Advice Code Configuration
+```
+
+**Full Changelog:** [v1.131.0...v1.132.1](https://github.com/juspay/hyperswitch/compare/v1.131.0...v1.132.1)
+
+### [Hyperswitch Control Center v1.41.0 (2026-12-23)](https://github.com/juspay/hyperswitch-control-center/releases/tag/v1.41.0)
+
+#### Features
+
+- Added Juspay Hosted Vault and Payhound to the connector dashboard. ([#5823](https://github.com/juspay/hyperswitch-control-center/pull/5823), [#5839](https://github.com/juspay/hyperswitch-control-center/pull/5839))
+- Added Google Pay resource linking and support for direct and pre-decrypted Apple Pay and Google Pay flows. ([#5827](https://github.com/juspay/hyperswitch-control-center/pull/5827), [#5833](https://github.com/juspay/hyperswitch-control-center/pull/5833))
+- Added a section for updating the payment response hash key. ([#5835](https://github.com/juspay/hyperswitch-control-center/pull/5835))
+- Added refresh controls for lists with rolling date ranges and a banner for pending invitations on the reconciliation overview. ([#5792](https://github.com/juspay/hyperswitch-control-center/pull/5792), [#5824](https://github.com/juspay/hyperswitch-control-center/pull/5824))
+
+#### Enhancements
+
+- Updated the GoTyme payout connector configuration and displayed the latest version on the transaction details page. ([#5836](https://github.com/juspay/hyperswitch-control-center/pull/5836), [#5828](https://github.com/juspay/hyperswitch-control-center/pull/5828))
+- Aligned Explorer success and failure calculations, hid empty groups, and standardized date range presets. ([#5816](https://github.com/juspay/hyperswitch-control-center/pull/5816), [#5791](https://github.com/juspay/hyperswitch-control-center/pull/5791), [#5671](https://github.com/juspay/hyperswitch-control-center/pull/5671))
+- Added a message for HTTP 429 responses, validated theme settings, and refreshed stale tabs when the session changes in another tab. ([#5826](https://github.com/juspay/hyperswitch-control-center/pull/5826), [#5834](https://github.com/juspay/hyperswitch-control-center/pull/5834), [#5845](https://github.com/juspay/hyperswitch-control-center/pull/5845))
+- Removed unused feature flags and consolidated features that are always enabled. ([#5841](https://github.com/juspay/hyperswitch-control-center/pull/5841))
+
+#### Bug Fixes
+
+- Fixed staging entry status display and corrected Smart Retries counts when the API returns multiple rows. ([#5819](https://github.com/juspay/hyperswitch-control-center/pull/5819), [#5825](https://github.com/juspay/hyperswitch-control-center/pull/5825))
+- Fixed the API keys icon so it inherits the sidebar color. ([#5838](https://github.com/juspay/hyperswitch-control-center/pull/5838))
+
+#### Compatibility
+
+This Suite release uses the following component versions.
+
+- App Server: [v1.132.1](https://github.com/juspay/hyperswitch/releases/tag/v1.132.1)
+- Web Client: [v0.137.0](https://github.com/juspay/hyperswitch-web/releases/tag/v0.137.0)
+- Card Vault: [v0.9.0](https://github.com/juspay/hyperswitch-card-vault/releases/tag/v0.9.0)
+- Encryption Service: [v0.1.14](https://github.com/juspay/hyperswitch-encryption-service/releases/tag/v0.1.14)
+- Superposition: [v0.120.1](https://github.com/juspay/superposition/releases/tag/v0.120.1)
+- Hyperswitch Prism: [v0.9.0](https://github.com/juspay/hyperswitch-prism/releases/tag/v0.9.0)
+
+**Full Changelog:** [v1.40.0...v1.41.0](https://github.com/juspay/hyperswitch-control-center/compare/v1.40.0...v1.41.0)
+
+### [Hyperswitch Web Client v0.137.0 (2026-12-23)](https://github.com/juspay/hyperswitch-web/releases/tag/v0.137.0)
+
+#### Features
+
+- Multiple payment widgets can now share a page. Calling `confirmPayment` on a widget confirms only its own payment. ([#1887](https://github.com/juspay/hyperswitch-web/pull/1887))
+- Merchants can filter which payment methods appear at checkout with `allowedPaymentMethods`. ([#1889](https://github.com/juspay/hyperswitch-web/pull/1889))
+- Added progressive loading, a `resize` event, and more precise timing for the `ready` event. ([#1863](https://github.com/juspay/hyperswitch-web/pull/1863), [#1837](https://github.com/juspay/hyperswitch-web/pull/1837), [#1864](https://github.com/juspay/hyperswitch-web/pull/1864))
+- The wallet `paymentComplete` callback now includes `paymentId` when available. Merchants can customize Google Pay and Apple Pay buttons. ([#1886](https://github.com/juspay/hyperswitch-web/pull/1886), [#1908](https://github.com/juspay/hyperswitch-web/pull/1908))
+- Added payment analytics events and a [`paymentMethodFlowCancel` event](https://github.com/juspay/hyperswitch-web/blob/v0.137.0/src/Types/SubscriptionEventTypes.res#L12) that notifies subscribers when a shopper cancels a payment flow. ([#1880](https://github.com/juspay/hyperswitch-web/pull/1880), [#1835](https://github.com/juspay/hyperswitch-web/pull/1835))
+
+#### Bug Fixes
+
+- Stopped sending a default `api-key` header when the caller supplies `Authorization` or the publishable key is empty. ([#1909](https://github.com/juspay/hyperswitch-web/pull/1909), [#1913](https://github.com/juspay/hyperswitch-web/pull/1913))
+- Updated the production payments URL in the development proxy to `live.hyperswitch.io` and added the missing API origin to the content security policy. ([#1818](https://github.com/juspay/hyperswitch-web/pull/1818), [#1876](https://github.com/juspay/hyperswitch-web/pull/1876))
+- Removed `payment_method_subtype` from save-card requests and restored `LOADER_CHANGED` logging when the SDK configuration request fails. ([#1874](https://github.com/juspay/hyperswitch-web/pull/1874), [#1883](https://github.com/juspay/hyperswitch-web/pull/1883))
+- Corrected the card surcharge notice and Dutch translations, and prevented a broken image from appearing in the payment form. ([#1839](https://github.com/juspay/hyperswitch-web/pull/1839), [#1893](https://github.com/juspay/hyperswitch-web/pull/1893), [#1881](https://github.com/juspay/hyperswitch-web/pull/1881))
+
+#### Refactors
+
+- Switched to DOM APIs to create the preload iframe. ([#1885](https://github.com/juspay/hyperswitch-web/pull/1885))
+- Restored legacy logging pending the rollout of its replacement. ([#1855](https://github.com/juspay/hyperswitch-web/pull/1855), [#1877](https://github.com/juspay/hyperswitch-web/pull/1877))
+
+#### Testing
+
+- Stabilized the tests that check when a payment widget is ready. ([#1902](https://github.com/juspay/hyperswitch-web/pull/1902))
+
+#### Maintenance
+
+- Updated Node.js to 24.22.3, upgraded build and lint tools, and patched transitive dependencies. ([#1892](https://github.com/juspay/hyperswitch-web/pull/1892), [#1872](https://github.com/juspay/hyperswitch-web/pull/1872), [#1910](https://github.com/juspay/hyperswitch-web/pull/1910))
+- Addressed GitHub Actions security findings, updated pull request and release workflows, and removed the linked-issue check and unused EC2 setup script. ([#1895](https://github.com/juspay/hyperswitch-web/pull/1895), [#1901](https://github.com/juspay/hyperswitch-web/pull/1901), [#1868](https://github.com/juspay/hyperswitch-web/pull/1868), [#1888](https://github.com/juspay/hyperswitch-web/pull/1888))
+
+#### Compatibility
+
+This Suite release uses the following component versions.
+
+- App Server: [v1.132.1](https://github.com/juspay/hyperswitch/releases/tag/v1.132.1)
+- Control Center: [v1.41.0](https://github.com/juspay/hyperswitch-control-center/releases/tag/v1.41.0)
+- WooCommerce Plugin: [v1.6.1](https://github.com/juspay/hyperswitch-woocommerce-plugin/releases/tag/v1.6.1)
+- Card Vault: [v0.9.0](https://github.com/juspay/hyperswitch-card-vault/releases/tag/v0.9.0)
+- Encryption Service: [v0.1.14](https://github.com/juspay/hyperswitch-encryption-service/releases/tag/v0.1.14)
+- Superposition: [v0.120.1](https://github.com/juspay/superposition/releases/tag/v0.120.1)
+- Hyperswitch Prism: [v0.9.0](https://github.com/juspay/hyperswitch-prism/releases/tag/v0.9.0)
+
+**Full Changelog:** [v0.136.0...v0.137.0](https://github.com/juspay/hyperswitch-web/compare/v0.136.0...v0.137.0)
+
+### [Hyperswitch Prism v0.9.0 (2026-12-22)](https://github.com/juspay/hyperswitch-prism/releases/tag/v0.9.0)
+
+#### Features
+
+- Added Revpay, KGP (via Omise), and Fire open banking, along with account detail retrieval through Plaid. ([#2593](https://github.com/juspay/hyperswitch-prism/pull/2593), [#2648](https://github.com/juspay/hyperswitch-prism/pull/2648), [#2954](https://github.com/juspay/hyperswitch-prism/pull/2954), [#2946](https://github.com/juspay/hyperswitch-prism/pull/2946))
+- Extended PayPal support for stored credentials, network tokens, multiple captures, incremental authorization, and Google Pay verification. ([#2754](https://github.com/juspay/hyperswitch-prism/pull/2754), [#2960](https://github.com/juspay/hyperswitch-prism/pull/2960))
+- Added Google Pay and external 3DS for Elavon Converge, incoming webhooks and Google Pay `PAN_ONLY` 3DS for Elavon PG, and post-capture voids and zero-amount mandates for Moneris. ([#2749](https://github.com/juspay/hyperswitch-prism/pull/2749), [#2972](https://github.com/juspay/hyperswitch-prism/pull/2972), [#2758](https://github.com/juspay/hyperswitch-prism/pull/2758), [#2930](https://github.com/juspay/hyperswitch-prism/pull/2930), [#2934](https://github.com/juspay/hyperswitch-prism/pull/2934))
+- Fiserv Commerce Hub now supports merchant-initiated payments with card and network tokens, 3DS authentication, and webhook parsing. ([#2947](https://github.com/juspay/hyperswitch-prism/pull/2947), [#2944](https://github.com/juspay/hyperswitch-prism/pull/2944), [#2948](https://github.com/juspay/hyperswitch-prism/pull/2948))
+- Added Stripe Klarna mandates, JPMorgan SCA exemptions for merchant-initiated payments, and Worldpay RAFT payment status recovery after timeouts. ([#2918](https://github.com/juspay/hyperswitch-prism/pull/2918), [#2836](https://github.com/juspay/hyperswitch-prism/pull/2836), [#2910](https://github.com/juspay/hyperswitch-prism/pull/2910))
+- Added Paysafe payouts, Checkout card payout webhooks, and Datatrans payment and refund webhooks. ([#2349](https://github.com/juspay/hyperswitch-prism/pull/2349), [#2766](https://github.com/juspay/hyperswitch-prism/pull/2766), [#2967](https://github.com/juspay/hyperswitch-prism/pull/2967))
+- Added typed sender details for account funding transactions through Checkout and Worldpay XML, and typed 3DS authentication fields for Netcetera. ([#2590](https://github.com/juspay/hyperswitch-prism/pull/2590), [#2267](https://github.com/juspay/hyperswitch-prism/pull/2267))
+
+#### Bug Fixes
+
+- Fixed card network detection for 19-digit numbers, Checkout void webhook references, and Nuvei refund webhook matching. ([#2951](https://github.com/juspay/hyperswitch-prism/pull/2951), [#2937](https://github.com/juspay/hyperswitch-prism/pull/2937), [#2985](https://github.com/juspay/hyperswitch-prism/pull/2985))
+- Corrected Boost refund signatures, rejected unsigned payment outcomes, and reported captured amounts only for charged webhooks. ([#2919](https://github.com/juspay/hyperswitch-prism/pull/2919), [#2921](https://github.com/juspay/hyperswitch-prism/pull/2921), [#2920](https://github.com/juspay/hyperswitch-prism/pull/2920))
+- Assigned a distinct request ID to each PayPal partial capture and recovered missing authorization IDs during payment sync. ([#2949](https://github.com/juspay/hyperswitch-prism/pull/2949), [#3001](https://github.com/juspay/hyperswitch-prism/pull/3001))
+- Validated callback settings for PayHere and Globalpay, rejected empty PayHere merchant secrets, and masked Maya authorization headers in logs. ([#3033](https://github.com/juspay/hyperswitch-prism/pull/3033), [#2997](https://github.com/juspay/hyperswitch-prism/pull/2997), [#2815](https://github.com/juspay/hyperswitch-prism/pull/2815))
+- Preserved stored-card usage details for Rapyd and rejected nonzero amounts for Moneris mandate setup. ([#2762](https://github.com/juspay/hyperswitch-prism/pull/2762), [#2971](https://github.com/juspay/hyperswitch-prism/pull/2971))
+
+#### Refactors
+
+- Separated card types from the rest of the card implementation. ([#2988](https://github.com/juspay/hyperswitch-prism/pull/2988))
+
+#### Testing
+
+- Added end-to-end coverage for Adyen payments and a Lean specification for authorization status. ([#2759](https://github.com/juspay/hyperswitch-prism/pull/2759), [#2916](https://github.com/juspay/hyperswitch-prism/pull/2916))
+
+#### Compatibility
+
+This Suite release uses the following component versions.
+
+- App Server: [v1.132.1](https://github.com/juspay/hyperswitch/releases/tag/v1.132.1)
+- Control Center: [v1.41.0](https://github.com/juspay/hyperswitch-control-center/releases/tag/v1.41.0)
+- Web Client: [v0.137.0](https://github.com/juspay/hyperswitch-web/releases/tag/v0.137.0)
+- Card Vault: [v0.9.0](https://github.com/juspay/hyperswitch-card-vault/releases/tag/v0.9.0)
+- Encryption Service: [v0.1.14](https://github.com/juspay/hyperswitch-encryption-service/releases/tag/v0.1.14)
+- Superposition: [v0.120.1](https://github.com/juspay/superposition/releases/tag/v0.120.1)
+
+**Full Changelog:** [v0.8.0...v0.9.0](https://github.com/juspay/hyperswitch-prism/compare/v0.8.0...v0.9.0)
+
 ## Hyperswitch Suite v1.25
 
 ### [Hyperswitch App Server v1.131.0](https://github.com/juspay/hyperswitch/releases/tag/v1.131.0)
