@@ -9,6 +9,7 @@ If another state already manages these same rules, transfer their state ownershi
 
 | Name | Version |
 |------|---------|
+| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.4.0 |
 | <a name="requirement_aws"></a> [aws](#requirement\_aws) | = 6.75.0 |
 | <a name="requirement_time"></a> [time](#requirement\_time) | = 0.14.2 |
 | <a name="requirement_tls"></a> [tls](#requirement\_tls) | = 4.4.2 |
@@ -18,6 +19,7 @@ If another state already manages these same rules, transfer their state ownershi
 | Name | Version |
 |------|---------|
 | <a name="provider_aws"></a> [aws](#provider\_aws) | 6.75.0 |
+| <a name="provider_terraform"></a> [terraform](#provider\_terraform) | n/a |
 | <a name="provider_tls"></a> [tls](#provider\_tls) | 4.4.2 |
 
 ## Modules
@@ -52,6 +54,7 @@ If another state already manages these same rules, transfer their state ownershi
 | [aws_launch_template.default](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/launch_template) | resource |
 | [aws_security_group.node_group](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/security_group) | resource |
 | [aws_ssm_parameter.node_group_private_key](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/ssm_parameter) | resource |
+| [terraform_data.node_ami](https://registry.terraform.io/providers/hashicorp/terraform/latest/docs/resources/data) | resource |
 | [tls_private_key.node_group](https://registry.terraform.io/providers/hashicorp/tls/4.4.2/docs/resources/private_key) | resource |
 | [aws_eks_addon_version.compatible](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/data-sources/eks_addon_version) | data source |
 | [aws_prefix_list.s3](https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/data-sources/prefix_list) | data source |
@@ -61,6 +64,8 @@ If another state already manages these same rules, transfer their state ownershi
 
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
+| <a name="input_ami_architecture"></a> [ami\_architecture](#input\_ami\_architecture) | Architecture for AMI discovery: x86\_64 or arm64. Node group instance types and explicit AMI pins must match. | `string` | `"x86_64"` | no |
+| <a name="input_ami_family"></a> [ami\_family](#input\_ami\_family) | Operating system for all managed node groups: AL2023 or Bottlerocket. AMI pins and custom templates must match this family. | `string` | `"AL2023"` | no |
 | <a name="input_cluster_access_entries"></a> [cluster\_access\_entries](#input\_cluster\_access\_entries) | Map of IAM principals to grant access to the EKS cluster | `any` | `{}` | no |
 | <a name="input_cluster_custom_policy_json"></a> [cluster\_custom\_policy\_json](#input\_cluster\_custom\_policy\_json) | Custom IAM policy JSON for cluster role (additional permissions). Set to null to skip. | `string` | `null` | no |
 | <a name="input_cluster_endpoint_private_access"></a> [cluster\_endpoint\_private\_access](#input\_cluster\_endpoint\_private\_access) | Enable private API server endpoint | `bool` | `true` | no |
@@ -82,10 +87,8 @@ If another state already manages these same rules, transfer their state ownershi
 | <a name="input_cross_account_policy_json"></a> [cross\_account\_policy\_json](#input\_cross\_account\_policy\_json) | IAM policy JSON for cross-account role. MUST be provided if create\_cross\_account\_role = true. | `string` | `null` | no |
 | <a name="input_cross_account_role_name"></a> [cross\_account\_role\_name](#input\_cross\_account\_role\_name) | Custom name for cross-account role (auto-generated if null) | `string` | `null` | no |
 | <a name="input_custom_userdata_template_path"></a> [custom\_userdata\_template\_path](#input\_custom\_userdata\_template\_path) | Path to custom user data template file. Uses default bootstrap template if null | `string` | `null` | no |
-| <a name="input_ami_architecture"></a> [ami\_architecture](#input\_ami\_architecture) | Architecture for AMI discovery; instance types must match | `string` | `"x86_64"` | no |
-| <a name="input_ami_family"></a> [ami\_family](#input\_ami\_family) | OS for all managed node groups: AL2023 or Bottlerocket | `string` | `"AL2023"` | no |
-| <a name="input_default_ami_id"></a> [default\_ami\_id](#input\_default\_ami\_id) | Default AMI ID for EKS nodes. If null, the recommended AMI is discovered and retained in state | `string` | `null` | no |
-| <a name="input_default_block_device_mappings"></a> [default\_block\_device\_mappings](#input\_default\_block\_device\_mappings) | Block device overrides; empty selects OS-specific encrypted gp3 defaults | <pre>list(object({<br/>    device_name           = string<br/>    volume_size           = number<br/>    volume_type           = string<br/>    delete_on_termination = bool<br/>    encrypted             = bool<br/>    kms_key_id            = optional(string)<br/>    iops                  = optional(number)<br/>    throughput            = optional(number)<br/>  }))</pre> | `[]` | no |
+| <a name="input_default_ami_id"></a> [default\_ami\_id](#input\_default\_ami\_id) | Explicit AMI pin for EKS nodes. If null, discover and retain the recommended AMI until Kubernetes version, architecture, OS family, region, or this pin changes. | `string` | `null` | no |
+| <a name="input_default_block_device_mappings"></a> [default\_block\_device\_mappings](#input\_default\_block\_device\_mappings) | Block device overrides. Empty uses encrypted gp3 defaults: AL2023 root 20 GiB; Bottlerocket root 4 GiB and data 20 GiB. | <pre>list(object({<br/>    device_name           = string<br/>    volume_size           = number<br/>    volume_type           = string<br/>    delete_on_termination = bool<br/>    encrypted             = bool<br/>    kms_key_id            = optional(string)<br/>    iops                  = optional(number)<br/>    throughput            = optional(number)<br/>  }))</pre> | `[]` | no |
 | <a name="input_default_metadata_options"></a> [default\_metadata\_options](#input\_default\_metadata\_options) | Default metadata options for launch templates (IMDSv2) | <pre>object({<br/>    http_endpoint               = optional(string, "enabled")<br/>    http_tokens                 = optional(string, "required")<br/>    http_put_response_hop_limit = optional(number, 2)<br/>    instance_metadata_tags      = optional(string, "enabled")<br/>  })</pre> | `{}` | no |
 | <a name="input_eks_addons"></a> [eks\_addons](#input\_eks\_addons) | EKS addons keyed by name. Omit addon\_version to resolve the AWS default compatible build for cluster\_version; most\_recent selects the latest compatible build instead. | <pre>map(object({<br/>    addon_version        = optional(string)<br/>    most_recent          = optional(bool, false)<br/>    service_account_role = optional(string) # "cluster_autoscaler", "ebs_csi", or full ARN<br/>  }))</pre> | `{}` | no |
 | <a name="input_environment"></a> [environment](#input\_environment) | Environment name (e.g., dev, staging, prod) | `string` | n/a | yes |
