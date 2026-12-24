@@ -82,8 +82,10 @@ If another state already manages these same rules, transfer their state ownershi
 | <a name="input_cross_account_policy_json"></a> [cross\_account\_policy\_json](#input\_cross\_account\_policy\_json) | IAM policy JSON for cross-account role. MUST be provided if create\_cross\_account\_role = true. | `string` | `null` | no |
 | <a name="input_cross_account_role_name"></a> [cross\_account\_role\_name](#input\_cross\_account\_role\_name) | Custom name for cross-account role (auto-generated if null) | `string` | `null` | no |
 | <a name="input_custom_userdata_template_path"></a> [custom\_userdata\_template\_path](#input\_custom\_userdata\_template\_path) | Path to custom user data template file. Uses default bootstrap template if null | `string` | `null` | no |
-| <a name="input_default_ami_id"></a> [default\_ami\_id](#input\_default\_ami\_id) | Default AMI ID for EKS nodes. If null, the latest EKS-optimized AMI will be used via data source | `string` | `null` | no |
-| <a name="input_default_block_device_mappings"></a> [default\_block\_device\_mappings](#input\_default\_block\_device\_mappings) | Default block device mappings for launch templates | <pre>list(object({<br/>    device_name           = string<br/>    volume_size           = number<br/>    volume_type           = string<br/>    delete_on_termination = bool<br/>    encrypted             = bool<br/>    kms_key_id            = optional(string)<br/>    iops                  = optional(number)<br/>    throughput            = optional(number)<br/>  }))</pre> | <pre>[<br/>  {<br/>    "delete_on_termination": true,<br/>    "device_name": "/dev/xvda",<br/>    "encrypted": true,<br/>    "iops": null,<br/>    "kms_key_id": null,<br/>    "throughput": null,<br/>    "volume_size": 20,<br/>    "volume_type": "gp3"<br/>  }<br/>]</pre> | no |
+| <a name="input_ami_architecture"></a> [ami\_architecture](#input\_ami\_architecture) | Architecture for AMI discovery; instance types must match | `string` | `"x86_64"` | no |
+| <a name="input_ami_family"></a> [ami\_family](#input\_ami\_family) | OS for all managed node groups: AL2023 or Bottlerocket | `string` | `"AL2023"` | no |
+| <a name="input_default_ami_id"></a> [default\_ami\_id](#input\_default\_ami\_id) | Default AMI ID for EKS nodes. If null, the recommended AMI is discovered and retained in state | `string` | `null` | no |
+| <a name="input_default_block_device_mappings"></a> [default\_block\_device\_mappings](#input\_default\_block\_device\_mappings) | Block device overrides; empty selects OS-specific encrypted gp3 defaults | <pre>list(object({<br/>    device_name           = string<br/>    volume_size           = number<br/>    volume_type           = string<br/>    delete_on_termination = bool<br/>    encrypted             = bool<br/>    kms_key_id            = optional(string)<br/>    iops                  = optional(number)<br/>    throughput            = optional(number)<br/>  }))</pre> | `[]` | no |
 | <a name="input_default_metadata_options"></a> [default\_metadata\_options](#input\_default\_metadata\_options) | Default metadata options for launch templates (IMDSv2) | <pre>object({<br/>    http_endpoint               = optional(string, "enabled")<br/>    http_tokens                 = optional(string, "required")<br/>    http_put_response_hop_limit = optional(number, 2)<br/>    instance_metadata_tags      = optional(string, "enabled")<br/>  })</pre> | `{}` | no |
 | <a name="input_eks_addons"></a> [eks\_addons](#input\_eks\_addons) | EKS addons keyed by name. Omit addon\_version to resolve the AWS default compatible build for cluster\_version; most\_recent selects the latest compatible build instead. | <pre>map(object({<br/>    addon_version        = optional(string)<br/>    most_recent          = optional(bool, false)<br/>    service_account_role = optional(string) # "cluster_autoscaler", "ebs_csi", or full ARN<br/>  }))</pre> | `{}` | no |
 | <a name="input_environment"></a> [environment](#input\_environment) | Environment name (e.g., dev, staging, prod) | `string` | n/a | yes |
@@ -131,3 +133,56 @@ If another state already manages these same rules, transfer their state ownershi
 | <a name="output_node_security_group_id"></a> [node\_security\_group\_id](#output\_node\_security\_group\_id) | ID of the node shared security group |
 | <a name="output_oidc_provider_arn"></a> [oidc\_provider\_arn](#output\_oidc\_provider\_arn) | The ARN of the OIDC Provider |
 <!-- END_TF_DOCS -->
+## Bottlerocket nodes
+
+Set `ami_family = "Bottlerocket"` to use the regional recommended
+Bottlerocket AMI for `cluster_version` and native TOML bootstrap data for all
+managed node groups. AL2023 and x86_64 remain the defaults. Set
+`ami_architecture = "arm64"` for ARM instance types.
+
+```hcl
+ami_family = "Bottlerocket"
+```
+
+`default_ami_id` and per-group `launch_template.ami_id` still support AMI pins;
+they must match the selected OS, Kubernetes version, and architecture.
+`custom_userdata_template_path` still overrides the built-in bootstrap template.
+Mixing OS families within the same module instance is not supported.
+
+Empty `default_block_device_mappings` selects encrypted gp3 disks: AL2023 uses
+20 GiB on `/dev/xvda`; Bottlerocket uses a 4 GiB OS disk on `/dev/xvda` and a
+20 GiB data disk on `/dev/xvdb`. Explicit default or per-group mappings replace
+these defaults; include both disks for Bottlerocket and size `/dev/xvdb` for
+container images and logs. Existing AL2023 callers retain their disk defaults.
+
+The Bottlerocket admin container is disabled in the built-in template, even when
+an EC2 SSH key is configured. Use the control container with Session Manager;
+its node role needs SSM permissions and network access to SSM endpoints.
+Node groups currently ignore launch-template version changes; creating a new
+launch-template version alone does not initiate an EKS managed rolling update.
+Review the plan and explicitly manage the node-group rollout before migration.
+
+## Retained AMI selection
+
+The module requires Terraform 1.4 or later for the built-in `terraform_data`
+resource. On the first apply with node groups enabled, it saves the supplied
+`default_ami_id`, or discovers the recommended AMI through SSM. Later AWS AMI
+releases do not change that saved selection or the launch template.
+
+Changing `cluster_version`, `ami_architecture`, `ami_family`, or `region`
+replaces the saved selection and discovers a matching AMI. An explicit
+`default_ami_id` takes precedence and must match the new configuration.
+Changing that pin also replaces the selection. Removing a pin discovers the
+current recommendation once and retains it; it does not restore an older pin.
+Per-group `launch_template.ami_id` overrides continue to take precedence.
+Changing architecture also requires compatible `instance_types`.
+
+When adopting this change on an existing cluster, first set `default_ami_id`
+to its currently deployed AMI. Otherwise the first apply saves the current SSM
+recommendation, which may differ from the deployed image. The saved selection
+lives in Terraform state and is lost if that resource is destroyed or its state
+is removed. Disabling all node groups also removes the saved selection.
+
+SSM is still read during refresh for automatic selection; its result no longer
+drives launch-template changes by itself. Security AMI upgrades require an
+explicit pin change or a deliberate replacement of `terraform_data.node_ami`.
