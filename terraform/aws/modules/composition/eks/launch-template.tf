@@ -26,18 +26,7 @@ resource "aws_launch_template" "default" {
 
   # Block device configuration (dynamic based on default_block_device_mappings)
   dynamic "block_device_mappings" {
-    for_each = length(var.default_block_device_mappings) > 0 ? var.default_block_device_mappings : [
-      {
-        device_name           = "/dev/xvda"
-        volume_size           = 20
-        volume_type           = "gp3"
-        delete_on_termination = true
-        encrypted             = true
-        kms_key_id            = null
-        iops                  = null
-        throughput            = null
-      }
-    ]
+    for_each = local.node_block_device_mappings
     content {
       device_name = block_device_mappings.value.device_name
 
@@ -61,9 +50,9 @@ resource "aws_launch_template" "default" {
     instance_metadata_tags      = local.default_metadata.instance_metadata_tags
   }
 
-  # User data with cluster details for AL2023 nodeadm
+  # User data with cluster details in the selected OS format
   user_data = base64encode(templatefile(
-    coalesce(var.custom_userdata_template_path, "${path.module}/templates/bootstrap-userdata.tpl"),
+    local.node_userdata_template_path,
     {
       cluster_name     = "${var.environment}-${var.project_name}-cluster-${var.cluster_name_version}"
       cluster_endpoint = module.eks.cluster_endpoint
@@ -133,18 +122,7 @@ resource "aws_launch_template" "custom_node_group" {
     for_each = (
       try(each.value.launch_template.block_device_mappings, null) != null
       ) ? each.value.launch_template.block_device_mappings : (
-      length(var.default_block_device_mappings) > 0 ? var.default_block_device_mappings : [
-        {
-          device_name           = "/dev/xvda"
-          volume_size           = 20
-          volume_type           = "gp3"
-          delete_on_termination = true
-          encrypted             = true
-          kms_key_id            = null
-          iops                  = null
-          throughput            = null
-        }
-      ]
+      local.node_block_device_mappings
     )
     content {
       device_name = block_device_mappings.value.device_name
@@ -169,9 +147,9 @@ resource "aws_launch_template" "custom_node_group" {
     instance_metadata_tags      = try(each.value.launch_template.metadata_options.instance_metadata_tags, local.default_metadata.instance_metadata_tags)
   }
 
-  # User data with cluster details for AL2023 nodeadm
+  # User data with cluster details in the selected OS format
   user_data = base64encode(templatefile(
-    coalesce(var.custom_userdata_template_path, "${path.module}/templates/bootstrap-userdata.tpl"),
+    local.node_userdata_template_path,
     {
       cluster_name     = "${var.environment}-${var.project_name}-cluster-${var.cluster_name_version}"
       cluster_endpoint = module.eks.cluster_endpoint

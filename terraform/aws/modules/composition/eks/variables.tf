@@ -284,14 +284,36 @@ variable "default_metadata_options" {
 # -----------------------------------------------------------------------------
 # Launch Template Configuration
 # -----------------------------------------------------------------------------
+variable "ami_family" {
+  description = "Operating system for all managed node groups: AL2023 or Bottlerocket. AMI pins and custom templates must match this family."
+  type        = string
+  default     = "AL2023"
+
+  validation {
+    condition     = contains(["AL2023", "Bottlerocket"], var.ami_family)
+    error_message = "ami_family must be AL2023 or Bottlerocket."
+  }
+}
+
+variable "ami_architecture" {
+  description = "Architecture for AMI discovery: x86_64 or arm64. Node group instance types and explicit AMI pins must match."
+  type        = string
+  default     = "x86_64"
+
+  validation {
+    condition     = contains(["x86_64", "arm64"], var.ami_architecture)
+    error_message = "ami_architecture must be x86_64 or arm64."
+  }
+}
+
 variable "default_ami_id" {
-  description = "Default AMI ID for EKS nodes. If null, the latest EKS-optimized AMI will be used via data source"
+  description = "Explicit AMI pin for EKS nodes. If null, discover and retain the recommended AMI until Kubernetes version, architecture, OS family, region, or this pin changes."
   type        = string
   default     = null
 }
 
 variable "default_block_device_mappings" {
-  description = "Default block device mappings for launch templates"
+  description = "Block device overrides. Empty uses encrypted gp3 defaults: AL2023 root 20 GiB; Bottlerocket root 4 GiB and data 20 GiB."
   type = list(object({
     device_name           = string
     volume_size           = number
@@ -302,18 +324,7 @@ variable "default_block_device_mappings" {
     iops                  = optional(number)
     throughput            = optional(number)
   }))
-  default = [
-    {
-      device_name           = "/dev/xvda"
-      volume_size           = 20
-      volume_type           = "gp3"
-      delete_on_termination = true
-      encrypted             = true
-      kms_key_id            = null
-      iops                  = null
-      throughput            = null
-    }
-  ]
+  default = []
 }
 
 variable "custom_userdata_template_path" {

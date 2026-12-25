@@ -2,6 +2,8 @@
 # Terraform Configuration
 # -----------------------------------------------------------------------------
 terraform {
+  required_version = ">= 1.4.0"
+
   required_providers {
     aws = {
       source  = "hashicorp/aws"
@@ -67,12 +69,29 @@ locals {
   # Auto-generate key pair name if not provided
   ssh_key_pair_name = var.ssh_key_name != null ? var.ssh_key_name : "${var.environment}-${var.project_name}-eks-node-key"
 
-  # Resolved AMI ID for EKS nodes (provided or fetched from SSM).
-  # insecure_value keeps image_id visible in plans (the .value attribute is
-  # marked sensitive by the provider, and an AMI ID is not a secret).
-  eks_node_ami_id = var.default_ami_id != null ? var.default_ami_id : (
-    local.create_node_groups ? data.aws_ssm_parameter.eks_ami[0].insecure_value : null
+  # Persist the initial selection; newer SSM recommendations alone do not
+  # change launch templates. Compatibility changes replace the saved selection.
+  eks_node_ami_id = local.create_node_groups ? terraform_data.node_ami[0].output : null
+
+  # All groups share the selected OS and bootstrap format. Explicit overrides
+  # remain authoritative and must match the selected family and architecture.
+  node_userdata_template_path = coalesce(
+    var.custom_userdata_template_path,
+    "${path.module}/templates/${var.ami_family == "Bottlerocket" ? "bottlerocket-userdata.tpl" : "bootstrap-userdata.tpl"}"
   )
+
+  node_block_device_mappings = length(var.default_block_device_mappings) > 0 ? var.default_block_device_mappings : [
+    for device in(var.ami_family == "Bottlerocket" ? ["/dev/xvda", "/dev/xvdb"] : ["/dev/xvda"]) : {
+      device_name           = device
+      volume_size           = var.ami_family == "Bottlerocket" && device == "/dev/xvda" ? 4 : 20
+      volume_type           = "gp3"
+      delete_on_termination = true
+      encrypted             = true
+      kms_key_id            = null
+      iops                  = null
+      throughput            = null
+    }
+  ]
 
   # Default metadata options merged with user overrides
   default_metadata = merge({
@@ -85,12 +104,32 @@ locals {
 
 # -----------------------------------------------------------------------------
 # EKS-Optimized AMI Data Source
-# Fetches the latest AL2023 EKS-optimized AMI for the cluster version
+# Fetches the selected family's AMI for the cluster version and architecture
 # -----------------------------------------------------------------------------
 data "aws_ssm_parameter" "eks_ami" {
   count = local.create_node_groups && var.default_ami_id == null ? 1 : 0
 
-  name = "/aws/service/eks/optimized-ami/${var.cluster_version}/amazon-linux-2023/x86_64/standard/recommended/image_id"
+  name = var.ami_family == "Bottlerocket" ? "/aws/service/bottlerocket/aws-k8s-${var.cluster_version}/${var.ami_architecture}/latest/image_id" : "/aws/service/eks/optimized-ami/${var.cluster_version}/amazon-linux-2023/${var.ami_architecture}/standard/recommended/image_id"
+}
+
+# State-backed AMI selection. SSM may refresh during planning, but its changing
+# value is ignored until a compatibility input or explicit AMI pin changes.
+resource "terraform_data" "node_ami" {
+  count = local.create_node_groups ? 1 : 0
+
+  input = var.default_ami_id != null ? var.default_ami_id : data.aws_ssm_parameter.eks_ami[0].insecure_value
+
+  triggers_replace = {
+    cluster_version  = var.cluster_version
+    ami_architecture = var.ami_architecture
+    ami_family       = var.ami_family
+    default_ami_id   = var.default_ami_id
+    region           = var.region
+  }
+
+  lifecycle {
+    ignore_changes = [input]
+  }
 }
 
 # -----------------------------------------------------------------------------
