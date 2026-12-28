@@ -89,7 +89,7 @@ variable "num_node_groups" {
 }
 
 variable "replicas_per_node_group" {
-  description = "(Optional) Number of replica nodes in each node group. Valid values are 0 to 5. Conflicts with num_cache_clusters. Can only be set if num_node_groups is set"
+  description = "(Optional) Regional read replicas per shard (0 to 5), including for Global Datastore members. Leave unset to let AWS manage the count. Conflicts with num_cache_clusters."
   type        = number
   default     = null
 

@@ -72,6 +72,7 @@ resource "aws_elasticache_replication_group" "main" {
   description          = "${title(var.project_name)} ${title(var.environment)} Elasticache replication group"
 
   # Engine Configuration
+  # Global datastore members inherit the shard count but can have different replica counts.
   engine                      = local.is_secondary_cluster ? null : (var.snapshot_arn != null || var.snapshot_name != null ? null : var.engine)
   engine_version              = local.is_secondary_cluster ? null : (var.snapshot_arn != null || var.snapshot_name != null ? null : var.engine_version)
   parameter_group_name        = local.is_secondary_cluster ? null : var.parameter_group_name
@@ -79,7 +80,7 @@ resource "aws_elasticache_replication_group" "main" {
   node_type                   = local.is_secondary_cluster ? null : var.node_type
   num_cache_clusters          = local.is_secondary_cluster ? null : (var.num_node_groups == null ? var.num_cache_clusters : null)
   num_node_groups             = local.is_secondary_cluster ? null : var.num_node_groups
-  replicas_per_node_group     = local.is_secondary_cluster ? null : var.replicas_per_node_group
+  replicas_per_node_group     = var.replicas_per_node_group
   preferred_cache_cluster_azs = local.is_secondary_cluster ? null : var.preferred_cache_cluster_azs
 
   # Cluster Mode
