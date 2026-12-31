@@ -122,7 +122,7 @@
 | <a name="input_incoming_envoy_subnet_cidrs"></a> [incoming\_envoy\_subnet\_cidrs](#input\_incoming\_envoy\_subnet\_cidrs) | List of CIDR blocks for incoming web envoy subnets (one per AZ) - private with NAT access | `list(string)` | `[]` | no |
 | <a name="input_incoming_envoy_subnet_tags"></a> [incoming\_envoy\_subnet\_tags](#input\_incoming\_envoy\_subnet\_tags) | Additional tags for incoming envoy subnets | `map(string)` | `{}` | no |
 | <a name="input_instance_tenancy"></a> [instance\_tenancy](#input\_instance\_tenancy) | A tenancy option for instances launched into the VPC | `string` | `"default"` | no |
-| <a name="input_interface_vpc_endpoints"></a> [interface\_vpc\_endpoints](#input\_interface\_vpc\_endpoints) | List of interface VPC endpoints to create (ec2, ecr\_api, ecr\_dkr, logs, etc.) | `list(string)` | `[]` | no |
+| <a name="input_interface_vpc_endpoints"></a> [interface\_vpc\_endpoints](#input\_interface\_vpc\_endpoints) | List of interface VPC endpoints to create (ec2, ecr\_api, ecr\_dkr, logs, wafv2, etc.) | `list(string)` | `[]` | no |
 | <a name="input_lambda_subnet_cidrs"></a> [lambda\_subnet\_cidrs](#input\_lambda\_subnet\_cidrs) | List of CIDR blocks for Lambda subnets (one per AZ) - private with NAT and S3 endpoint | `list(string)` | `[]` | no |
 | <a name="input_lambda_subnet_tags"></a> [lambda\_subnet\_tags](#input\_lambda\_subnet\_tags) | Additional tags for Lambda subnets | `map(string)` | `{}` | no |
 | <a name="input_locker_database_subnet_cidrs"></a> [locker\_database\_subnet\_cidrs](#input\_locker\_database\_subnet\_cidrs) | List of CIDR blocks for locker database subnets (one per AZ) - PCI-DSS compliant, fully isolated | `list(string)` | `[]` | no |

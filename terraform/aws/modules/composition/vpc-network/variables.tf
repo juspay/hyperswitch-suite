@@ -443,7 +443,7 @@ variable "gateway_vpc_endpoints" {
 }
 
 variable "interface_vpc_endpoints" {
-  description = "List of interface VPC endpoints to create (ec2, ecr_api, ecr_dkr, logs, etc.)"
+  description = "List of interface VPC endpoints to create (ec2, ecr_api, ecr_dkr, logs, wafv2, etc.)"
   type        = list(string)
   default     = []
 }
