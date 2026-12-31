@@ -45,6 +45,10 @@ locals {
       service_name = "com.amazonaws.${var.region}.elasticloadbalancing"
       type         = "Interface"
     }
+    wafv2 = {
+      service_name = "com.amazonaws.${var.region}.wafv2"
+      type         = "Interface"
+    }
     logs = {
       service_name = "com.amazonaws.${var.region}.logs"
       type         = "Interface"
